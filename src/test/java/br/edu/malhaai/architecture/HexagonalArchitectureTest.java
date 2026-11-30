@@ -36,4 +36,21 @@ class HexagonalArchitectureTest {
                 .because("O domínio hexagonal deve permanecer 100% puro em Java, livre de frameworks e adapters")
                 .check(classes);
     }
+
+    @Test
+    void aplicacaoNaoDeveDependerDeInfraestruturaNemDeFrameworks() {
+        noClasses()
+                .that().resideInAPackage("..application..")
+                .should().dependOnClassesThat()
+                .resideInAnyPackage(
+                        "..infrastructure..",
+                        "org.springframework..",
+                        "jakarta.persistence..",
+                        "jakarta.servlet..",
+                        "tools.jackson..",
+                        "com.fasterxml.jackson.."
+                )
+                .because("A camada de aplicação deve depender apenas de domain e de suas próprias portas")
+                .check(classes);
+    }
 }
