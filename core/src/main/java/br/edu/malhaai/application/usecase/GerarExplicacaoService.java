@@ -11,6 +11,7 @@ import br.edu.malhaai.domain.model.Disciplina;
 import br.edu.malhaai.domain.model.OrientacaoEstruturada;
 import br.edu.malhaai.domain.model.Semestre;
 import br.edu.malhaai.domain.service.CaminhoCriticoResultado;
+import br.edu.malhaai.domain.util.TextoSeguro;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -112,19 +113,19 @@ public final class GerarExplicacaoService implements GerarExplicacaoUseCase {
     }
 
     private static String formatarExplicacao(OrientacaoEstruturada extraida) {
-        StringBuilder out = new StringBuilder(extraida.resumo());
+        StringBuilder out = new StringBuilder(TextoSeguro.limparFormatacaoTexto(extraida.resumo()));
         if (!extraida.proximosPassos().isEmpty()) {
             out.append("\n\nPróximos passos:\n");
             for (String passo : extraida.proximosPassos()) {
-                out.append("- ").append(passo).append('\n');
+                out.append(TextoSeguro.limparFormatacaoTexto(passo)).append('\n');
             }
         }
         if (!extraida.alertas().isEmpty()) {
             out.append("\nAlertas:\n");
             for (String alerta : extraida.alertas()) {
-                out.append("- ").append(alerta).append('\n');
+                out.append(TextoSeguro.limparFormatacaoTexto(alerta)).append('\n');
             }
         }
-        return out.toString().trim();
+        return TextoSeguro.limparFormatacaoTexto(out.toString());
     }
 }

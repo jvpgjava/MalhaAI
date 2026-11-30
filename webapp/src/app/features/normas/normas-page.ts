@@ -6,6 +6,7 @@ import { NormasApi } from '../../core/api/normas.api';
 import { AuthStore } from '../../core/auth/auth.store';
 import { safeErrorMessage } from '../../core/http/safe-error';
 import { FonteDocumento } from '../../core/models/api.models';
+import { limparTextoIa } from '../../core/utils/texto-ia';
 import { UiBadgeComponent } from '../../shared/ui/ui-badge/ui-badge';
 import { UiButtonComponent } from '../../shared/ui/ui-button/ui-button';
 import { UiCardComponent } from '../../shared/ui/ui-card/ui-card';
@@ -70,8 +71,12 @@ export class NormasPage {
       const item: ConsultaHistorico = {
         id: this.proximoId++,
         pergunta: texto,
-        resposta: resposta.resposta,
-        fontes: resposta.fontes ?? [],
+        resposta: limparTextoIa(resposta.resposta),
+        fontes: (resposta.fontes ?? []).map((f) => ({
+          ...f,
+          titulo: limparTextoIa(f.titulo),
+          trecho: limparTextoIa(f.trecho),
+        })),
       };
       this.historico.update((lista) => [item, ...lista]);
       this.pergunta.set('');

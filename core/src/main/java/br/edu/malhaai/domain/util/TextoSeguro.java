@@ -30,4 +30,18 @@ public final class TextoSeguro {
     public static String enveloparComoDado(String texto) {
         return "<<USER_DATA>>\n" + sanitizarParaLlm(texto) + "\n<</USER_DATA>>";
     }
+
+    public static String limparFormatacaoTexto(String bruto) {
+        if (bruto == null || bruto.isBlank()) {
+            return "";
+        }
+        return bruto
+                .replaceAll("[*`$#_~]+", "")
+                .replaceAll("(?m)^\\s*[-•+]\\s+", "")
+                .replaceAll("\\s*[—–]\\s*", ", ")
+                .replaceAll("\\s+--\\s+", ", ")
+                .replaceAll("(?m)[ \\t]{2,}", " ")
+                .replaceAll("\\n{3,}", "\n\n")
+                .trim();
+    }
 }

@@ -8,6 +8,7 @@ import { ProgressoApi } from '../../core/api/progresso.api';
 import { safeErrorMessage } from '../../core/http/safe-error';
 import { Aresta, Disciplina, ModoOrientacao, OrientacaoResponse } from '../../core/models/api.models';
 import { SEMESTRE_ATUAL, SEMESTRE_PRESETS, normalizarSemestre } from '../../core/utils/semestre';
+import { limparTextoIa } from '../../core/utils/texto-ia';
 import { UiBadgeComponent } from '../../shared/ui/ui-badge/ui-badge';
 import { UiButtonComponent } from '../../shared/ui/ui-button/ui-button';
 import { UiCardComponent } from '../../shared/ui/ui-card/ui-card';
@@ -227,7 +228,20 @@ export class GrafoPage implements OnInit {
         semestre: canon,
         destinoPrioridadeId: this.modoBusca() === 'PRIORIDADE' ? this.prioridadeId() : null,
       });
-      this.orientacao.set(res);
+      this.orientacao.set({
+        ...res,
+        orientacao: {
+          ...res.orientacao,
+          resumo: limparTextoIa(res.orientacao.resumo),
+          disciplinas: res.orientacao.disciplinas.map((d) => ({
+            ...d,
+            porqueNessaOrdem: limparTextoIa(d.porqueNessaOrdem),
+            sobre: limparTextoIa(d.sobre),
+          })),
+          proximosPassos: res.orientacao.proximosPassos.map((p) => limparTextoIa(p)),
+          alertas: res.orientacao.alertas.map((a) => limparTextoIa(a)),
+        },
+      });
       this.rotaSemestre.set(res.caminhoIds.map(Number));
       this.caminhoCriticoIds.set(res.caminhoIds.map(Number));
       this.ofertadasIds.set(res.proximasOfertadasIds.map(Number));
@@ -265,7 +279,7 @@ export class GrafoPage implements OnInit {
       if (requestId !== this.explicacaoRequestId) {
         return;
       }
-      this.explicacao.set(res.explicacao);
+      this.explicacao.set(limparTextoIa(res.explicacao));
     } catch (err) {
       if (requestId !== this.explicacaoRequestId) {
         return;

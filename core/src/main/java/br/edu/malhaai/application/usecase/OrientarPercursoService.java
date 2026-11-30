@@ -23,6 +23,7 @@ import br.edu.malhaai.domain.model.OrientacaoEstruturada;
 import br.edu.malhaai.domain.model.Semestre;
 import br.edu.malhaai.domain.model.TrechoRecuperado;
 import br.edu.malhaai.domain.service.CaminhoCriticoResultado;
+import br.edu.malhaai.domain.util.TextoSeguro;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -380,22 +381,34 @@ public final class OrientarPercursoService implements OrientarPercursoUseCase {
             String nomeDisc = ordem.get(i);
             DisciplinaOrientacao existente = porNome.get(nomeDisc.toLowerCase(Locale.ROOT));
             if (existente != null && !existente.porqueNessaOrdem().isBlank() && !existente.sobre().isBlank()) {
-                disciplinas.add(new DisciplinaOrientacao(nomeDisc, existente.porqueNessaOrdem(), existente.sobre()));
+                disciplinas.add(new DisciplinaOrientacao(
+                        nomeDisc,
+                        TextoSeguro.limparFormatacaoTexto(existente.porqueNessaOrdem()),
+                        TextoSeguro.limparFormatacaoTexto(existente.sobre())
+                ));
             } else {
                 disciplinas.add(fallbackDisciplina(nomeDisc, i, grafo, ordemIds, ordem));
             }
         }
 
-        List<String> passos = original.proximosPassos();
+        List<String> passos = original.proximosPassos().stream()
+                .map(TextoSeguro::limparFormatacaoTexto)
+                .filter(s -> !s.isBlank())
+                .toList();
         if (passos.isEmpty() && primeiraNome != null) {
             passos = List.of("Comece por: " + primeiraNome + " (ofertada e com pré-requisitos ok).");
         }
 
+        List<String> alertas = original.alertas().stream()
+                .map(TextoSeguro::limparFormatacaoTexto)
+                .filter(s -> !s.isBlank())
+                .toList();
+
         String resumo = original.resumo() == null || original.resumo().isBlank()
                 ? fallback
-                : truncarFrases(original.resumo(), 2);
+                : TextoSeguro.limparFormatacaoTexto(truncarFrases(original.resumo(), 2));
 
-        return new OrientacaoEstruturada(resumo, ordem, disciplinas, passos, original.alertas(), original.estruturado());
+        return new OrientacaoEstruturada(resumo, ordem, disciplinas, passos, alertas, original.estruturado());
     }
 
     private static DisciplinaOrientacao fallbackDisciplina(
