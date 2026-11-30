@@ -36,6 +36,14 @@ management:
     health:
       show-details: never
 
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: ${SPRINGDOC_ENABLED:true}
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: ${SPRINGDOC_ENABLED:true}
+
 malhaai:
   jwt:
     secret: ${JWT_SECRET:change-me-to-a-long-random-secret-at-least-256-bits-long-for-hs256!!}

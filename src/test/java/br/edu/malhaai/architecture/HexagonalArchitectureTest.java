@@ -53,4 +53,19 @@ class HexagonalArchitectureTest {
                 .because("A camada de aplicação deve depender apenas de domain e de suas próprias portas")
                 .check(classes);
     }
+
+    @Test
+    void controllersDevemDependerApenasDePortasDeEntrada() {
+        noClasses()
+                .that().resideInAPackage("..infrastructure.adapter.in.web..")
+                .and().haveSimpleNameEndingWith("Controller")
+                .should().dependOnClassesThat()
+                .resideInAnyPackage(
+                        "..application.port.out..",
+                        "..application.usecase..",
+                        "..infrastructure.adapter.out.."
+                )
+                .because("Adapters de entrada REST devem acionar apenas inbound ports (application.port.in)")
+                .check(classes);
+    }
 }
