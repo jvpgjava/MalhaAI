@@ -1,0 +1,60 @@
+<div class="auth-screen">
+  <div class="auth-wrap">
+    <header class="auth-brand">
+      <img
+        class="auth-brand__logo"
+        src="/MalhaAI-logo.png"
+        width="460"
+        height="172"
+        alt="MalhaAI — Planejador de Grade Curricular"
+      />
+    </header>
+
+    <section class="auth-panel" aria-labelledby="login-title">
+      <header class="auth-panel__header">
+        <h2 id="login-title">Entrar</h2>
+        <p>Use o e-mail da sua conta MalhaAI</p>
+      </header>
+
+      <form class="auth-form" (ngSubmit)="submit()">
+        <app-ui-input
+          label="E-mail"
+          type="email"
+          autocomplete="email"
+          placeholder="seu@email.com"
+          [required]="true"
+          [(value)]="email"
+        />
+        <app-ui-input
+          label="Senha"
+          type="password"
+          autocomplete="current-password"
+          placeholder="••••••••"
+          [required]="true"
+          [(value)]="senha"
+        />
+
+        @if (erro()) {
+          <p class="auth-error" role="alert">{{ erro() }}</p>
+        }
+
+        <div class="auth-form__actions">
+          <app-ui-button
+            type="submit"
+            variant="accent"
+            [fullWidth]="true"
+            [loading]="loading()"
+            [disabled]="loading()"
+          >
+            Entrar
+          </app-ui-button>
+        </div>
+      </form>
+
+      <p class="auth-footer">
+        Não tem conta?
+        <a routerLink="/cadastro">Criar conta</a>
+      </p>
+    </section>
+  </div>
+</div>

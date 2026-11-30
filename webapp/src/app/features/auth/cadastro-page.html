@@ -1,0 +1,74 @@
+<div class="auth-screen">
+  <div class="auth-wrap">
+    <header class="auth-brand">
+      <img
+        class="auth-brand__logo"
+        src="/MalhaAI-logo.png"
+        width="380"
+        height="142"
+        alt="MalhaAI — Planejador de Grade Curricular"
+      />
+    </header>
+
+    <section class="auth-panel" aria-labelledby="cadastro-title">
+      <header class="auth-panel__header">
+        <h2 id="cadastro-title">Criar conta</h2>
+        <p>Cadastre-se como aluno para montar sua grade curricular</p>
+      </header>
+
+      <form class="auth-form" (ngSubmit)="submit()">
+        <app-ui-input
+          label="Nome completo"
+          autocomplete="name"
+          placeholder="Seu nome"
+          [(value)]="nome"
+        />
+        <app-ui-input
+          label="E-mail"
+          type="email"
+          autocomplete="email"
+          placeholder="seu@email.com"
+          [required]="true"
+          [(value)]="email"
+        />
+        <app-ui-input
+          label="Senha"
+          type="password"
+          autocomplete="new-password"
+          placeholder="••••••••"
+          [required]="true"
+          [(value)]="senha"
+        />
+        <app-ui-input
+          label="Confirmar senha"
+          type="password"
+          autocomplete="new-password"
+          placeholder="••••••••"
+          [required]="true"
+          [(value)]="confirmarSenha"
+        />
+
+        @if (erro()) {
+          <p class="auth-error" role="alert">{{ erro() }}</p>
+        }
+
+        <div class="auth-form__actions">
+          <app-ui-button
+            type="submit"
+            variant="accent"
+            [fullWidth]="true"
+            [loading]="loading()"
+            [disabled]="loading()"
+          >
+            Cadastrar
+          </app-ui-button>
+        </div>
+      </form>
+
+      <p class="auth-footer">
+        Já tem conta?
+        <a routerLink="/login">Entrar</a>
+      </p>
+    </section>
+  </div>
+</div>
