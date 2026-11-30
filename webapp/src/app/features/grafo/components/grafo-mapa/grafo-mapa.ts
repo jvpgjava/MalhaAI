@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import * as d3 from 'd3';
 
+import { A11yStore } from '../../../../core/a11y/a11y.store';
 import { Aresta, Disciplina } from '../../../../core/models/api.models';
 import { calcularLayoutGrafo } from '../../layout/calcular-layout-grafo';
 
@@ -45,6 +46,7 @@ export class GrafoMapaComponent {
 
   private readonly svgRef = viewChild<ElementRef<SVGSVGElement>>('svgEl');
   private readonly destroyRef = inject(DestroyRef);
+  private readonly a11y = inject(A11yStore);
   private timers: ReturnType<typeof setTimeout>[] = [];
   private lastSignature = '';
   private zoomBehavior: d3.ZoomBehavior<SVGSVGElement, unknown> | null = null;
@@ -63,8 +65,10 @@ export class GrafoMapaComponent {
       const concluidas = this.concluidasIds();
       const ofertadas = this.ofertadasIds();
       const selecionada = this.selecionadaId();
-      const animar = this.animar();
-      const animarRota = this.animarRota();
+      const semMovimento = this.a11y.reduceMotion();
+      const animar = this.animar() && !semMovimento;
+      const animarRota = this.animarRota() && !semMovimento;
+      const temaA11y = this.a11y.signature();
 
       const signature = [
         disciplinas.map((d) => d.id).join(','),
@@ -74,6 +78,7 @@ export class GrafoMapaComponent {
         concluidas.join(','),
         ofertadas.join(','),
         String(animarRota),
+        temaA11y,
       ].join('|');
 
       const estruturaMudou = signature !== this.lastSignature;
@@ -176,7 +181,7 @@ export class GrafoMapaComponent {
     const colorInk = styles.getPropertyValue('--color-ink').trim() || '#0a1f3d';
     const colorWarn = styles.getPropertyValue('--color-warn').trim() || '#ff6b00';
     const colorDone = '#94a3b8';
-    const colorOferta = '#0f766e';
+    const colorOferta = styles.getPropertyValue('--color-success').trim() || '#0f766e';
 
     const gViewport = svg.append('g').attr('class', 'viewport');
 
@@ -261,7 +266,24 @@ export class GrafoMapaComponent {
       .attr('class', 'node')
       .attr('tabindex', 0)
       .attr('role', 'button')
-      .attr('aria-label', (d) => `${d.nome}, semestre ${d.semestreSugerido}, ${d.cargaHoraria} horas`)
+      .attr('aria-label', (d) => {
+        const status: string[] = [];
+        if (concluidas.has(d.id)) {
+          status.push('Concluída');
+        } else {
+          const posRota = rotaOrdem.indexOf(d.id);
+          if (posRota !== -1) {
+            status.push(`Etapa ${posRota + 1} do trajeto recomendado`);
+          }
+          if (ofertadas.has(d.id)) {
+            status.push('Ofertada no semestre');
+          }
+          if (status.length === 0) {
+            status.push('Pendente');
+          }
+        }
+        return `${d.nome}, ${d.semestreSugerido}º semestre, ${d.cargaHoraria} horas — ${status.join(', ')}`;
+      })
       .attr('transform', (d) => {
         const p = byId.get(d.id)!;
         return `translate(${p.x},${p.y})`;

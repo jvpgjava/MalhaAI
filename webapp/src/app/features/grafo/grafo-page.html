@@ -95,6 +95,9 @@
           @if (!o.iaDisponivel) {
             <app-ui-badge tone="warn">Sugestão simplificada</app-ui-badge>
           }
+          <button type="button" class="btn-voice-inline" (click)="ouvirOrientacao()">
+            {{ a11y.lendo() ? '⏹ Parar leitura' : '🔊 Ouvir orientação' }}
+          </button>
         </p>
         @if (o.primeiraDisciplinaNome) {
           <p class="orientacao__primeira">
@@ -193,6 +196,41 @@
   <p class="hint-tap">
     Clique em uma disciplina para ver detalhes, explicação ou simular reprovação. Role ou arraste para aproximar e mover o mapa.
   </p>
+
+  <details class="a11y-grade">
+    <summary>Ver grade em lista acessível (Leitor de tela e navegação por teclado)</summary>
+    <div class="a11y-grade__grid">
+      @for (grupo of semestresAcessiveis(); track grupo.semestre) {
+        <section class="a11y-grade__sem" [attr.aria-label]="grupo.semestre + 'º semestre'">
+          <h3>{{ grupo.semestre }}º semestre</h3>
+          <ul>
+            @for (d of grupo.disciplinas; track d.id) {
+              <li>
+                <button type="button" class="a11y-grade__btn" (click)="onSelecionar(d)">
+                  <span>
+                    <strong>{{ d.nome }}</strong>
+                    <small>{{ d.cargaHoraria }}h</small>
+                  </span>
+                  <span class="a11y-grade__badges">
+                    @if (concluidasIds().includes(d.id)) {
+                      <app-ui-badge tone="primary">Concluída</app-ui-badge>
+                    } @else {
+                      @if (rotaSemestre().includes(d.id)) {
+                        <app-ui-badge tone="accent">Trajeto</app-ui-badge>
+                      }
+                      @if (ofertadasIds().includes(d.id)) {
+                        <app-ui-badge tone="success">Ofertada</app-ui-badge>
+                      }
+                    }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </details>
 </div>
 
 <app-ui-modal
@@ -235,7 +273,12 @@
     }
     @if (explicacao()) {
       <div class="explicacao">
-        <h4>Explicação IA</h4>
+        <div class="explicacao__head">
+          <h4>Explicação IA</h4>
+          <button type="button" class="btn-voice-inline" (click)="ouvirExplicacao()">
+            {{ a11y.lendo() ? '⏹ Parar leitura' : '🔊 Ouvir explicação' }}
+          </button>
+        </div>
         <p>{{ explicacao() }}</p>
       </div>
     }

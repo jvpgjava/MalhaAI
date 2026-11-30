@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { A11yStore } from '../../core/a11y/a11y.store';
 import { NormasApi } from '../../core/api/normas.api';
 import { AuthStore } from '../../core/auth/auth.store';
 import { safeErrorMessage } from '../../core/http/safe-error';
@@ -33,6 +34,7 @@ const SUGESTOES_PERGUNTAS: readonly string[] = [
 export class NormasPage {
   private readonly normasApi = inject(NormasApi);
   private readonly auth = inject(AuthStore);
+  readonly a11y = inject(A11yStore);
 
   readonly sugestoes = SUGESTOES_PERGUNTAS;
   readonly canIndexar = this.auth.canIndexarDocumentos;
@@ -102,5 +104,13 @@ export class NormasPage {
   formatarSimilaridade(valor: number): string {
     const normalizado = Math.max(0, Math.min(1, valor));
     return `${Math.round(normalizado * 100)}%`;
+  }
+
+  ouvirResposta(texto: string): void {
+    if (this.a11y.lendo()) {
+      this.a11y.pararLeitura();
+      return;
+    }
+    this.a11y.lerTexto(texto);
   }
 }

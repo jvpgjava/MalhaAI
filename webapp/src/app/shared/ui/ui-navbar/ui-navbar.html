@@ -18,7 +18,13 @@
         <span></span>
       </button>
 
-      <nav class="navbar__nav" [class.is-open]="menuOpen()" aria-label="Navegação principal">
+      <nav
+        id="navegacao-principal"
+        class="navbar__nav"
+        [class.is-open]="menuOpen()"
+        aria-label="Navegação principal"
+        tabindex="-1"
+      >
         @for (link of links(); track link.path) {
           <a [routerLink]="link.path" routerLinkActive="active" (click)="closeMenu()">
             {{ link.label }}

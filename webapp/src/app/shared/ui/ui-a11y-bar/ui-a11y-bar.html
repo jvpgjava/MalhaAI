@@ -1,0 +1,136 @@
+<div class="a11y-widget">
+  <button
+    type="button"
+    class="a11y-trigger"
+    [class.a11y-trigger--active]="a11y.hasActiveCustomizations() || a11y.lendo()"
+    [attr.aria-expanded]="a11y.panelOpen()"
+    aria-controls="a11y-panel"
+    aria-label="Opções de acessibilidade (Alt + 3)"
+    title="Acessibilidade (Alt + 3)"
+    (click)="a11y.togglePanel()"
+  >
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M12 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2Z"
+      />
+    </svg>
+    <span class="a11y-trigger__text">Acessibilidade</span>
+  </button>
+
+  @if (a11y.panelOpen()) {
+    <section
+      id="a11y-panel"
+      class="a11y-panel"
+      role="dialog"
+      aria-label="Painel de recursos de acessibilidade"
+    >
+      <header class="a11y-panel__header">
+        <div>
+          <h2 class="a11y-panel__title">Acessibilidade</h2>
+          <p class="a11y-panel__subtitle">Atalho rápido: Alt + 3</p>
+        </div>
+        <button
+          type="button"
+          class="a11y-panel__close"
+          aria-label="Fechar painel de acessibilidade"
+          (click)="a11y.closePanel()"
+        >
+          ×
+        </button>
+      </header>
+
+      <div class="a11y-group">
+        <span class="a11y-group__label">Tamanho do texto</span>
+        <div class="a11y-scale" role="group" aria-label="Escolher tamanho da fonte">
+          @for (escala of escalas; track escala) {
+            <button
+              type="button"
+              class="a11y-scale__btn"
+              [class.is-active]="a11y.fontScale() === escala"
+              [attr.aria-pressed]="a11y.fontScale() === escala"
+              (click)="a11y.setFontScale(escala)"
+            >
+              {{ escala }}%
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="a11y-toggles">
+        <button
+          type="button"
+          class="a11y-option"
+          [class.is-active]="a11y.highContrast()"
+          [attr.aria-pressed]="a11y.highContrast()"
+          (click)="a11y.toggleHighContrast()"
+        >
+          <span class="a11y-option__title">Alto contraste</span>
+          <span class="a11y-option__desc">Fundo escuro e bordas de máxima visibilidade</span>
+        </button>
+
+        <button
+          type="button"
+          class="a11y-option"
+          [class.is-active]="a11y.colorBlind()"
+          [attr.aria-pressed]="a11y.colorBlind()"
+          (click)="a11y.toggleColorBlind()"
+        >
+          <span class="a11y-option__title">Modo daltônico</span>
+          <span class="a11y-option__desc">Paleta segura (Okabe-Ito) para o grafo e alertas</span>
+        </button>
+
+        <button
+          type="button"
+          class="a11y-option"
+          [class.is-active]="a11y.dyslexicFont()"
+          [attr.aria-pressed]="a11y.dyslexicFont()"
+          (click)="a11y.toggleDyslexicFont()"
+        >
+          <span class="a11y-option__title">Leitura facilitada (Dislexia)</span>
+          <span class="a11y-option__desc">Espaçamento ampliado entre letras, palavras e linhas</span>
+        </button>
+
+        <button
+          type="button"
+          class="a11y-option"
+          [class.is-active]="a11y.reduceMotion()"
+          [attr.aria-pressed]="a11y.reduceMotion()"
+          (click)="a11y.toggleReduceMotion()"
+        >
+          <span class="a11y-option__title">Reduzir animações</span>
+          <span class="a11y-option__desc">Desativa movimentos do grafo e transições de tela</span>
+        </button>
+      </div>
+
+      <div class="a11y-voice">
+        @if (!a11y.lendo()) {
+          <button
+            type="button"
+            class="a11y-voice__btn"
+            (click)="a11y.lerConteudoPrincipal()"
+          >
+            🔊 Ouvir conteúdo desta página
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="a11y-voice__btn a11y-voice__btn--stop"
+            (click)="a11y.pararLeitura()"
+          >
+            ⏹ Parar leitura em voz alta
+          </button>
+        }
+      </div>
+
+      <footer class="a11y-panel__footer">
+        <span class="a11y-shortcuts">Alt+1 Conteúdo · Alt+2 Menu · Alt+3 Painel</span>
+        @if (a11y.hasActiveCustomizations()) {
+          <button type="button" class="a11y-reset" (click)="a11y.resetAll()">
+            Restaurar padrão
+          </button>
+        }
+      </footer>
+    </section>
+  }
+</div>

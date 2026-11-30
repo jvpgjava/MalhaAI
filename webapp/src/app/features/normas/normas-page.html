@@ -90,7 +90,16 @@
           <app-ui-card>
             <article class="consulta">
               <header class="consulta__header">
-                <span class="consulta__tag">Pergunta</span>
+                <div class="consulta__top">
+                  <span class="consulta__tag">Pergunta</span>
+                  <button
+                    type="button"
+                    class="consulta__voice"
+                    (click)="ouvirResposta(item.resposta)"
+                  >
+                    {{ a11y.lendo() ? '⏹ Parar leitura' : '🔊 Ouvir resposta' }}
+                  </button>
+                </div>
                 <h2 class="consulta__pergunta">{{ item.pergunta }}</h2>
               </header>
 

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { A11yStore } from '../../core/a11y/a11y.store';
 import { GrafoApi } from '../../core/api/grafo.api';
 import { OfertaApi } from '../../core/api/oferta.api';
 import { ProgressoApi } from '../../core/api/progresso.api';
@@ -31,6 +32,7 @@ export class GrafoPage implements OnInit {
   private readonly grafoApi = inject(GrafoApi);
   private readonly progressoApi = inject(ProgressoApi);
   private readonly ofertaApi = inject(OfertaApi);
+  readonly a11y = inject(A11yStore);
 
   readonly selecionada = signal<Disciplina | null>(null);
   readonly reprovadas = signal<Set<number>>(new Set());
@@ -81,6 +83,55 @@ export class GrafoPage implements OnInit {
     const atual = this.selecionada();
     return atual ? this.reprovadas().has(atual.id) : false;
   });
+
+  readonly semestresAcessiveis = computed(() => {
+    const mapa = new Map<number, Disciplina[]>();
+    for (const d of this.disciplinas()) {
+      const lista = mapa.get(d.semestreSugerido) ?? [];
+      lista.push(d);
+      mapa.set(d.semestreSugerido, lista);
+    }
+    return [...mapa.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([semestre, itens]) => ({
+        semestre,
+        disciplinas: [...itens].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+      }));
+  });
+
+  ouvirOrientacao(): void {
+    const o = this.orientacao();
+    if (!o) {
+      return;
+    }
+    if (this.a11y.lendo()) {
+      this.a11y.pararLeitura();
+      return;
+    }
+    const partes: string[] = [];
+    if (o.primeiraDisciplinaNome) {
+      partes.push(`Comece por ${o.primeiraDisciplinaNome}.`);
+    }
+    if (o.orientacao.resumo) {
+      partes.push(o.orientacao.resumo);
+    }
+    o.orientacao.disciplinas.forEach((d, i) => {
+      partes.push(`Etapa ${i + 1}: ${d.nome}. ${d.porqueNessaOrdem}. ${d.sobre}.`);
+    });
+    this.a11y.lerTexto(partes.join(' '));
+  }
+
+  ouvirExplicacao(): void {
+    const texto = this.explicacao();
+    if (!texto) {
+      return;
+    }
+    if (this.a11y.lendo()) {
+      this.a11y.pararLeitura();
+      return;
+    }
+    this.a11y.lerTexto(texto);
+  }
 
   async ngOnInit(): Promise<void> {
     try {
