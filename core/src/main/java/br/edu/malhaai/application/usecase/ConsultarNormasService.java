@@ -46,6 +46,8 @@ public final class ConsultarNormasService implements ConsultarNormasUseCase {
             throw new IllegalArgumentException("Pergunta inválida");
         }
 
+        indexarPendentes();
+
         float[] embedding = embeddingPort.embedQuery(perguntaSegura);
         List<TrechoRecuperado> fontes = vectorStorePort.buscarSimilares(embedding, K_TRECHOS);
 
@@ -76,6 +78,17 @@ public final class ConsultarNormasService implements ConsultarNormasUseCase {
             throw e;
         } catch (RuntimeException e) {
             throw new LlmIndisponivelException("Serviço de LLM indisponível", e);
+        }
+    }
+
+    private void indexarPendentes() {
+        List<VectorStorePort.ChunkPendente> pendentes = vectorStorePort.listarSemEmbedding();
+        if (pendentes == null || pendentes.isEmpty()) {
+            return;
+        }
+        for (VectorStorePort.ChunkPendente chunk : pendentes) {
+            float[] vetor = embeddingPort.embedPassage(chunk.titulo() + "\n" + chunk.trecho());
+            vectorStorePort.atualizarEmbedding(chunk.id(), vetor);
         }
     }
 }

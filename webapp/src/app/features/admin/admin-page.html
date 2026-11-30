@@ -28,21 +28,17 @@
         <app-ui-input
           label="E-mail institucional"
           type="email"
-          name="email"
           placeholder="usuario@malhaai.edu.br"
           [required]="true"
-          [ngModel]="email()"
-          (ngModelChange)="email.set($event)"
+          [(value)]="email"
         />
 
         <app-ui-input
           label="Senha inicial"
           type="password"
-          name="senha"
           placeholder="Mínimo de 8 caracteres"
           [required]="true"
-          [ngModel]="senha()"
-          (ngModelChange)="senha.set($event)"
+          [(value)]="senha"
         />
 
         <label class="field">
