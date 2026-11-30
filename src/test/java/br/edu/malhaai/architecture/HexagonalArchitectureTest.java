@@ -3,9 +3,11 @@ package br.edu.malhaai.architecture;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import jakarta.persistence.Entity;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 class HexagonalArchitectureTest {
@@ -66,6 +68,36 @@ class HexagonalArchitectureTest {
                         "..infrastructure.adapter.out.."
                 )
                 .because("Adapters de entrada REST devem acionar apenas inbound ports (application.port.in)")
+                .check(classes);
+    }
+
+    @Test
+    void adaptersDeSaidaNaoDevemDependerDeAdaptersDeEntrada() {
+        noClasses()
+                .that().resideInAPackage("..infrastructure.adapter.out..")
+                .should().dependOnClassesThat()
+                .resideInAPackage("..infrastructure.adapter.in..")
+                .because("Adapters de saída nunca devem conhecer controllers ou filtros web")
+                .check(classes);
+    }
+
+    @Test
+    void entidadesJpaDevemResidirApenasNaCamadaDePersistencia() {
+        classes()
+                .that().areAnnotatedWith(Entity.class)
+                .should().resideInAPackage("..infrastructure.adapter.out.persistence.entity..")
+                .because("Entidades JPA são detalhes de infraestrutura isolados na persistência")
+                .check(classes);
+    }
+
+    @Test
+    void contratosDePortaDevemSerInterfaces() {
+        classes()
+                .that().resideInAnyPackage("..application.port.in..", "..application.port.out..")
+                .and().haveSimpleNameEndingWith("UseCase")
+                .or().haveSimpleNameEndingWith("Port")
+                .should().beInterfaces()
+                .because("Portas hexagonais de entrada e saída devem ser contratos (interfaces)")
                 .check(classes);
     }
 }
