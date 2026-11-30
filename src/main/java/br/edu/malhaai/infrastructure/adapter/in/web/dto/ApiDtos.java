@@ -110,4 +110,68 @@ public final class ApiDtos {
 
     public record ProgressoResponse(UUID usuarioId, Set<Long> disciplinasConcluidas) {
     }
+
+    public record ExplicacaoResponse(String explicacao) {
+    }
+
+    public record OrientacaoRequest(
+            @NotBlank(message = SEMESTRE_MSG)
+            @Pattern(regexp = SEMESTRE_REGEX, message = SEMESTRE_MSG)
+            String semestre,
+            Long destinoPrioridadeId
+    ) {
+    }
+
+    public record DisciplinaOrientacaoResponse(
+            String nome,
+            String porqueNessaOrdem,
+            String sobre
+    ) {
+    }
+
+    public record OrientacaoEstruturadaResponse(
+            String resumo,
+            List<String> ordemSugerida,
+            List<DisciplinaOrientacaoResponse> disciplinas,
+            List<String> proximosPassos,
+            List<String> alertas,
+            boolean estruturado
+    ) {
+    }
+
+    public record FonteOrientacaoResponse(String titulo, String trecho, double similaridade) {
+    }
+
+    public record OrientacaoResponse(
+            String semestre,
+            String modo,
+            Long destinoId,
+            List<Long> caminhoIds,
+            List<String> caminhoNomes,
+            List<Long> proximasOfertadasIds,
+            List<String> proximasOfertadasNomes,
+            Long primeiraDisciplinaId,
+            String primeiraDisciplinaNome,
+            OrientacaoEstruturadaResponse orientacao,
+            boolean iaDisponivel,
+            boolean roadmapIndexado,
+            List<FonteOrientacaoResponse> fontesConsultadas
+    ) {
+    }
+
+    public record PerguntaRequest(
+            @NotBlank(message = "Informe a pergunta")
+            @Size(min = 3, max = 2000, message = "A pergunta deve ter entre 3 e 2000 caracteres")
+            String pergunta
+    ) {
+    }
+
+    public record FonteResponse(Long documentoId, String titulo, String trecho, double similaridade) {
+    }
+
+    public record PerguntaResponse(String resposta, List<FonteResponse> fontes) {
+    }
+
+    public record IndexacaoResponse(int chunksIndexados) {
+    }
 }
