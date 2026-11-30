@@ -1,20 +1,45 @@
-# Build & Maven
-target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-
-# Environment & local secrets
+# Secrets & Environment
 .env
 .env.*
+**/.env
+**/.env.*
 !.env.example
+!**/.env.example
 application-local.yml
 application-local.properties
+
+# Java / Maven (core)
+target/
+**/target/
+
+# Node / Angular (webapp)
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+out-tsc/
+**/out-tsc/
+.angular/
+**/.angular/
+coverage/
+**/coverage/
+
+# Android / Kotlin / Gradle (app)
+.gradle/
+**/.gradle/
+build/
+**/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
 
 # IDEs & OS
 .idea/
 *.iml
-.vscode/
+.vscode/*
+!.vscode/extensions.json
 .classpath
 .project
 .settings/
