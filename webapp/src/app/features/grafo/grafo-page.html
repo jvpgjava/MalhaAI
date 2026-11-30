@@ -23,7 +23,7 @@
   <app-ui-card title="Buscar trajeto">
     <div class="busca-grid">
       <label class="field">
-        <span>Semestre (2026.1 ou 2026/1)</span>
+        <span>Semestre</span>
         <input
           list="semestres-list"
           [value]="semestreInput()"
@@ -45,7 +45,7 @@
             [class.active]="modoBusca() === 'INICIANTE'"
             (click)="onModoChange('INICIANTE')"
           >
-            Iniciante / sem prioridade
+            Iniciante
           </button>
           <button
             type="button"
