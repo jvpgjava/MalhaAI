@@ -1,0 +1,140 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <p class="page-kicker">Administração</p>
+      <h1 class="page-title">Gestão de Contas e Perfis</h1>
+      <p class="page-subtitle">
+        Cadastre contas institucionais com controle de papel (Aluno, Professor, Coordenação ou Dev)
+        e acompanhe os usuários ativos.
+      </p>
+    </div>
+
+    <app-ui-badge tone="accent">{{ usuarios().length }} conta(s)</app-ui-badge>
+  </header>
+
+  <div class="admin-layout">
+    <app-ui-card
+      title="Nova conta"
+      subtitle="Crie acessos diretamente com o perfil adequado."
+    >
+      @if (erroCriacao()) {
+        <div class="error-banner" role="alert">{{ erroCriacao() }}</div>
+      }
+      @if (sucessoCriacao()) {
+        <div class="success-banner" role="status">{{ sucessoCriacao() }}</div>
+      }
+
+      <form class="admin-form" (ngSubmit)="criarUsuario()">
+        <app-ui-input
+          label="E-mail institucional"
+          type="email"
+          name="email"
+          placeholder="usuario@malhaai.edu.br"
+          [required]="true"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+        />
+
+        <app-ui-input
+          label="Senha inicial"
+          type="password"
+          name="senha"
+          placeholder="Mínimo de 8 caracteres"
+          [required]="true"
+          [ngModel]="senha()"
+          (ngModelChange)="senha.set($event)"
+        />
+
+        <label class="field">
+          <span>Perfil de acesso</span>
+          <select name="papel" [ngModel]="papel()" (ngModelChange)="papel.set($event)">
+            @for (item of papeis; track item) {
+              <option [value]="item">{{ nomePapel(item) }}</option>
+            }
+          </select>
+        </label>
+
+        <div class="admin-form__actions">
+          <app-ui-button type="submit" variant="accent" [loading]="criando()">
+            Criar conta
+          </app-ui-button>
+        </div>
+      </form>
+    </app-ui-card>
+
+    <app-ui-card
+      title="Contas cadastradas"
+      subtitle="Filtre por perfil ou pesquise pelo e-mail ou identificador."
+    >
+      @if (erroLista()) {
+        <div class="error-banner" role="alert">{{ erroLista() }}</div>
+      }
+
+      <div class="lista-toolbar">
+        <label class="field busca-field">
+          <span>Pesquisar</span>
+          <input
+            type="search"
+            [ngModel]="busca()"
+            (ngModelChange)="busca.set($event)"
+            placeholder="E-mail ou ID..."
+          />
+        </label>
+
+        <div class="papel-filtros" role="group" aria-label="Filtrar por papel">
+          <button
+            type="button"
+            class="chip"
+            [class.chip--active]="filtroPapel() === 'TODOS'"
+            (click)="filtroPapel.set('TODOS')"
+          >
+            Todos
+          </button>
+          @for (item of papeis; track item) {
+            <button
+              type="button"
+              class="chip"
+              [class.chip--active]="filtroPapel() === item"
+              (click)="filtroPapel.set(item)"
+            >
+              {{ nomePapel(item) }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (carregando()) {
+        <div class="empty-state">Carregando contas cadastradas...</div>
+      } @else if (usuariosFiltrados().length === 0) {
+        <div class="empty-state">Nenhuma conta encontrada para os filtros aplicados.</div>
+      } @else {
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>E-mail</th>
+                <th>Perfil</th>
+                <th>Identificador</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (usuario of usuariosFiltrados(); track usuario.usuarioId) {
+                <tr>
+                  <td><strong>{{ usuario.email }}</strong></td>
+                  <td>
+                    <app-ui-badge [tone]="tonePapel(usuario.papel)">
+                      {{ nomePapel(usuario.papel) }}
+                    </app-ui-badge>
+                  </td>
+                  <td>
+                    <code class="uid" [title]="usuario.usuarioId">{{ usuario.usuarioId }}</code>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </app-ui-card>
+  </div>
+</div>

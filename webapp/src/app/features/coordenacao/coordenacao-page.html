@@ -1,0 +1,305 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <p class="page-kicker">Gestão acadêmica</p>
+      <h1 class="page-title">Painel da Coordenação</h1>
+      <p class="page-subtitle">
+        Gerencie ofertas semestrais, cadastre novas disciplinas e configure pré-requisitos com
+        validação automática contra ciclos na matriz curricular.
+      </p>
+    </div>
+
+    <div class="coord-badges">
+      <app-ui-badge tone="primary">{{ disciplinas().length }} disciplinas</app-ui-badge>
+      <app-ui-badge tone="accent">{{ totalOfertadas() }} ofertadas em {{ semestre() }}</app-ui-badge>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Seções da coordenação">
+    <button
+      type="button"
+      class="tab"
+      [class.tab--active]="aba() === 'ofertas'"
+      (click)="aba.set('ofertas')"
+    >
+      Ofertas semestrais
+    </button>
+    <button
+      type="button"
+      class="tab"
+      [class.tab--active]="aba() === 'disciplina'"
+      (click)="aba.set('disciplina')"
+    >
+      Nova disciplina
+    </button>
+    <button
+      type="button"
+      class="tab"
+      [class.tab--active]="aba() === 'prerequisito'"
+      (click)="aba.set('prerequisito')"
+    >
+      Pré-requisitos
+    </button>
+  </nav>
+
+  @if (aba() === 'ofertas') {
+    <app-ui-card
+      title="Ofertas por semestre"
+      subtitle="Alterar o semestre recarrega automaticamente as vagas e disponibilidade cadastradas."
+    >
+      @if (erroOferta()) {
+        <div class="error-banner" role="alert">{{ erroOferta() }}</div>
+      }
+      @if (sucessoOferta()) {
+        <div class="success-banner" role="status">{{ sucessoOferta() }}</div>
+      }
+
+      <div class="ofertas-toolbar">
+        <label class="field">
+          <span>Semestre ativo</span>
+          <select [ngModel]="semestre()" (ngModelChange)="onSemestreChange($event)">
+            @for (item of semestres(); track item) {
+              <option [value]="item">{{ item }}</option>
+            }
+          </select>
+        </label>
+
+        <div class="novo-semestre">
+          <label class="field">
+            <span>Abrir outro semestre</span>
+            <input
+              type="text"
+              [ngModel]="novoSemestre()"
+              (ngModelChange)="novoSemestre.set($event)"
+              placeholder="Ex.: 2027.1"
+            />
+          </label>
+          <app-ui-button variant="outline" (clicked)="adicionarSemestrePersonalizado()">
+            Carregar
+          </app-ui-button>
+        </div>
+
+        <label class="field">
+          <span>Filtrar disciplina</span>
+          <input
+            type="search"
+            [ngModel]="buscaOferta()"
+            (ngModelChange)="buscaOferta.set($event)"
+            placeholder="Buscar por nome..."
+          />
+        </label>
+      </div>
+
+      @if (linhasAlteradas().length > 0) {
+        <div class="lote-bar">
+          <span>{{ linhasAlteradas().length }} alteração(ões) pendente(s) em {{ semestre() }}</span>
+          <app-ui-button
+            variant="accent"
+            [loading]="salvandoLote()"
+            (clicked)="salvarAlteradas()"
+          >
+            Salvar todas alteradas
+          </app-ui-button>
+        </div>
+      }
+
+      @if (carregando() || carregandoOfertas()) {
+        <div class="empty-state">Carregando ofertas de {{ semestre() }}...</div>
+      } @else if (linhasFiltradas().length === 0) {
+        <div class="empty-state">Nenhuma disciplina encontrada para este filtro.</div>
+      } @else {
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Disciplina</th>
+                <th>Semestre</th>
+                <th>Ofertada</th>
+                <th>Vagas</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (linha of linhasFiltradas(); track linha.disciplina.id) {
+                <tr [class.row-dirty]="linhaAlterada(linha)">
+                  <td>
+                    <strong class="disc-nome">{{ linha.disciplina.nome }}</strong>
+                    <span class="disc-ch">{{ linha.disciplina.cargaHoraria }}h</span>
+                  </td>
+                  <td>{{ linha.disciplina.semestreSugerido }}º</td>
+                  <td>
+                    <label class="toggle-ofertada">
+                      <input
+                        type="checkbox"
+                        [checked]="linha.ofertada"
+                        (change)="alternarOfertada(linha.disciplina.id, $any($event.target).checked)"
+                      />
+                      <span>{{ linha.ofertada ? 'Sim' : 'Não' }}</span>
+                    </label>
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      min="0"
+                      max="999"
+                      class="vagas-input"
+                      [ngModel]="linha.vagas"
+                      (ngModelChange)="atualizarVagas(linha.disciplina.id, $event)"
+                      [attr.aria-label]="'Vagas para ' + linha.disciplina.nome"
+                    />
+                  </td>
+                  <td>
+                    <app-ui-button
+                      [variant]="linhaAlterada(linha) ? 'accent' : 'outline'"
+                      [loading]="linha.salvando"
+                      [disabled]="salvandoLote()"
+                      (clicked)="salvarLinha(linha)"
+                    >
+                      Salvar
+                    </app-ui-button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </app-ui-card>
+  }
+
+  @if (aba() === 'disciplina') {
+    <app-ui-card
+      title="Cadastrar nova disciplina"
+      subtitle="A nova disciplina ficará disponível imediatamente no grafo e na gestão de ofertas."
+    >
+      @if (erroDisciplina()) {
+        <div class="error-banner" role="alert">{{ erroDisciplina() }}</div>
+      }
+      @if (sucessoDisciplina()) {
+        <div class="success-banner" role="status">{{ sucessoDisciplina() }}</div>
+      }
+
+      <form class="form-grid" (ngSubmit)="criarDisciplina()">
+        <label class="field form-grid__wide">
+          <span>Nome da disciplina</span>
+          <input
+            type="text"
+            name="nomeDisciplina"
+            [ngModel]="nomeDisciplina()"
+            (ngModelChange)="nomeDisciplina.set($event)"
+            placeholder="Ex.: Engenharia de Dados"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span>Semestre sugerido</span>
+          <input
+            type="number"
+            name="semestreSugerido"
+            min="1"
+            max="12"
+            [ngModel]="semestreSugerido()"
+            (ngModelChange)="semestreSugerido.set($event)"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span>Carga horária (horas)</span>
+          <input
+            type="number"
+            name="cargaHoraria"
+            min="15"
+            max="400"
+            step="5"
+            [ngModel]="cargaHoraria()"
+            (ngModelChange)="cargaHoraria.set($event)"
+            required
+          />
+        </label>
+
+        <div class="form-grid__actions">
+          <app-ui-button type="submit" variant="accent" [loading]="criandoDisciplina()">
+            Cadastrar disciplina
+          </app-ui-button>
+        </div>
+      </form>
+    </app-ui-card>
+  }
+
+  @if (aba() === 'prerequisito') {
+    <div class="prereq-layout">
+      <app-ui-card
+        title="Adicionar pré-requisito"
+        subtitle="O backend valida a ordenação topológica (Kahn) para impedir qualquer ciclo no grafo."
+      >
+        @if (erroPreReq()) {
+          <div class="error-banner" role="alert">{{ erroPreReq() }}</div>
+        }
+        @if (sucessoPreReq()) {
+          <div class="success-banner" role="status">{{ sucessoPreReq() }}</div>
+        }
+
+        <form class="form-grid" (ngSubmit)="criarPreRequisito()">
+          <label class="field">
+            <span>Pré-requisito (deve ser cursada antes)</span>
+            <select
+              name="preRequisitoId"
+              [ngModel]="preRequisitoId()"
+              (ngModelChange)="preRequisitoId.set($event)"
+            >
+              <option [ngValue]="null">Selecione uma disciplina...</option>
+              @for (disciplina of disciplinasOrdenadas(); track disciplina.id) {
+                <option [ngValue]="disciplina.id">
+                  {{ disciplina.semestreSugerido }}º sem · {{ disciplina.nome }}
+                </option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Disciplina dependente</span>
+            <select
+              name="disciplinaDestinoId"
+              [ngModel]="disciplinaDestinoId()"
+              (ngModelChange)="disciplinaDestinoId.set($event)"
+            >
+              <option [ngValue]="null">Selecione uma disciplina...</option>
+              @for (disciplina of disciplinasOrdenadas(); track disciplina.id) {
+                <option [ngValue]="disciplina.id">
+                  {{ disciplina.semestreSugerido }}º sem · {{ disciplina.nome }}
+                </option>
+              }
+            </select>
+          </label>
+
+          <div class="form-grid__actions">
+            <app-ui-button type="submit" variant="accent" [loading]="criandoPreReq()">
+              Vincular pré-requisito
+            </app-ui-button>
+          </div>
+        </form>
+      </app-ui-card>
+
+      <app-ui-card
+        title="Relações cadastradas"
+        subtitle="Arestas atuais de dependência na matriz curricular."
+      >
+        @if (arestasDetalhadas().length === 0) {
+          <div class="empty-state">Nenhum pré-requisito cadastrado.</div>
+        } @else {
+          <ul class="arestas-lista">
+            @for (aresta of arestasDetalhadas(); track aresta.preRequisitoId + '-' + aresta.disciplinaId) {
+              <li class="aresta-item">
+                <span class="aresta-item__origem">{{ aresta.preRequisitoNome }}</span>
+                <span class="aresta-item__seta" aria-hidden="true">→</span>
+                <strong class="aresta-item__destino">{{ aresta.disciplinaNome }}</strong>
+              </li>
+            }
+          </ul>
+        }
+      </app-ui-card>
+    </div>
+  }
+</div>
