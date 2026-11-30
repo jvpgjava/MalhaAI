@@ -11,6 +11,12 @@
 </p>
 
 <p align="center">
+  <a href="https://malhaai-dev.jgnx.com.br" target="_blank" rel="noopener noreferrer">
+    <img alt="Acessar MalhaAI (Dev)" src="https://img.shields.io/badge/Acessar_Ambiente_Dev-malhaai--dev.jgnx.com.br-ff6b00?style=for-the-badge&logo=googlechrome&logoColor=white" />
+  </a>
+</p>
+
+<p align="center">
   <img alt="Java 25" src="https://img.shields.io/badge/Java-25-0a1f3d?style=flat-square&logo=openjdk&logoColor=white" />
   <img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring_Boot-4.2-6db33f?style=flat-square&logo=springboot&logoColor=white" />
   <img alt="Angular 21" src="https://img.shields.io/badge/Angular-21-dd0031?style=flat-square&logo=angular&logoColor=white" />
