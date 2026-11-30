@@ -1,0 +1,142 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <p class="page-kicker">Planejamento por objetivo</p>
+      <h1 class="page-title">Menor Caminho até uma Disciplina</h1>
+      <p class="page-subtitle">
+        Use o algoritmo de Dijkstra para descobrir a trilha mais curta de pré-requisitos até uma
+        eletiva ou disciplina alvo, considerando a oferta do semestre.
+      </p>
+    </div>
+
+    @if (rotaDisciplinas().length > 0) {
+      <div class="header-badges">
+        <app-ui-badge tone="accent">{{ rotaDisciplinas().length }} etapas</app-ui-badge>
+        <app-ui-badge tone="primary">{{ cargaHorariaRota() }}h no percurso</app-ui-badge>
+      </div>
+    }
+  </header>
+
+  @if (erro()) {
+    <div class="error-banner" role="alert">{{ erro() }}</div>
+  }
+
+  @if (aviso()) {
+    <div class="info-banner" role="status">{{ aviso() }}</div>
+  }
+
+  <app-ui-card title="Configurar trajeto" subtitle="Escolha a disciplina desejada e, opcionalmente, um ponto de partida.">
+    <div class="filtros-grid">
+      <label class="field">
+        <span>Semestre de referência</span>
+        <select [ngModel]="semestre()" (ngModelChange)="onSemestreChange($event)">
+          @for (item of semestres(); track item) {
+            <option [value]="item">{{ item }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Origem (opcional)</span>
+        <select [ngModel]="origemId()" (ngModelChange)="origemId.set($event)">
+          <option [ngValue]="null">Automática (início / meu progresso)</option>
+          @for (disciplina of disciplinasOrdenadas(); track disciplina.id) {
+            <option [ngValue]="disciplina.id">
+              {{ disciplina.semestreSugerido }}º sem · {{ disciplina.nome }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Disciplina alvo</span>
+        <select [ngModel]="destinoId()" (ngModelChange)="destinoId.set($event)">
+          @for (disciplina of disciplinasOrdenadas(); track disciplina.id) {
+            <option [ngValue]="disciplina.id">
+              {{ disciplina.semestreSugerido }}º sem · {{ disciplina.nome }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="filtros-actions">
+      <app-ui-button
+        variant="accent"
+        [loading]="calculando()"
+        [disabled]="carregando() || destinoId() === null"
+        (clicked)="calcularCaminho()"
+      >
+        Calcular menor caminho
+      </app-ui-button>
+
+      @if (rotaIds().length > 0) {
+        <app-ui-button variant="outline" (clicked)="limparRota()">
+          Limpar destaque
+        </app-ui-button>
+      }
+    </div>
+  </app-ui-card>
+
+  @if (rotaDisciplinas().length > 0) {
+    <div class="trilha-section">
+      <app-ui-card title="Sequência recomendada" subtitle="Ordem mínima de disciplinas até o objetivo selecionado.">
+        <ol class="trilha">
+          @for (disciplina of rotaDisciplinas(); track disciplina.id; let i = $index) {
+            <li class="trilha__item">
+              <span class="trilha__index">{{ i + 1 }}</span>
+              <div class="trilha__body">
+                <strong class="trilha__nome">{{ disciplina.nome }}</strong>
+                <span class="trilha__meta">
+                  {{ disciplina.semestreSugerido }}º semestre · {{ disciplina.cargaHoraria }}h
+                </span>
+              </div>
+              <div class="trilha__badges">
+                @if (concluidasSet().has(disciplina.id)) {
+                  <app-ui-badge tone="success">Concluída</app-ui-badge>
+                } @else {
+                  <app-ui-badge tone="primary">Pendente</app-ui-badge>
+                }
+                @if (ofertadasSet().has(disciplina.id)) {
+                  <app-ui-badge tone="accent">Ofertada</app-ui-badge>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      </app-ui-card>
+    </div>
+  }
+
+  @if (selecionada(); as disc) {
+    <div class="selecao-bar">
+      <div>
+        <strong>{{ disc.nome }}</strong>
+        <span class="selecao-bar__meta">
+          {{ disc.semestreSugerido }}º semestre · {{ disc.cargaHoraria }}h
+        </span>
+      </div>
+      <app-ui-button variant="primary" (clicked)="definirComoDestino(disc)">
+        Traçar caminho até ela
+      </app-ui-button>
+    </div>
+  }
+
+  <div class="mapa-section">
+    @if (carregando()) {
+      <div class="empty-state">Carregando grafo curricular...</div>
+    } @else {
+      <app-grafo-mapa
+        [disciplinas]="disciplinas()"
+        [arestas]="arestas()"
+        [rotaDestacada]="rotaIds()"
+        [concluidasIds]="concluidasIds()"
+        [ofertadasIds]="ofertadasIds()"
+        [selecionadaId]="selecionada()?.id ?? null"
+        [animar]="false"
+        [animarRota]="true"
+        (disciplinaSelecionada)="onSelecionarNo($event)"
+      />
+    }
+  </div>
+</div>

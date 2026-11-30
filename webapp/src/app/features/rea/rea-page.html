@@ -1,0 +1,101 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <p class="page-kicker">Regime de Estudos Alternativos</p>
+      <h1 class="page-title">Elegibilidade ao REA</h1>
+      <p class="page-subtitle">
+        Consulte automaticamente quais disciplinas você pode solicitar em REA no semestre selecionado,
+        com base no seu progresso e na grade de ofertas.
+      </p>
+    </div>
+
+    <div class="rea-header-actions">
+      <app-ui-button variant="outline" (clicked)="abrirRegras()">
+        Ver regras do REA
+      </app-ui-button>
+    </div>
+  </header>
+
+  @if (erro()) {
+    <div class="error-banner" role="alert">{{ erro() }}</div>
+  }
+
+  <app-ui-card>
+    <div class="rea-toolbar">
+      <label class="field rea-select">
+        <span>Semestre letivo</span>
+        <select [ngModel]="semestre()" (ngModelChange)="onSemestreChange($event)">
+          @for (item of semestres(); track item) {
+            <option [value]="item">{{ item }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="rea-counter">
+        <app-ui-badge [tone]="itensDetalhados().length > 0 ? 'accent' : 'primary'">
+          {{ itensDetalhados().length }} elegível(is) em {{ semestre() }}
+        </app-ui-badge>
+      </div>
+    </div>
+  </app-ui-card>
+
+  <section class="rea-results">
+    @if (carregando()) {
+      <div class="empty-state">Verificando regras e ofertas para {{ semestre() }}...</div>
+    } @else if (itensDetalhados().length === 0) {
+      <div class="empty-state">
+        Nenhuma disciplina elegível para REA em {{ semestre() }}. Mantenha seu progresso atualizado
+        para refletir corretamente os pré-requisitos cumpridos.
+      </div>
+    } @else {
+      <div class="rea-grid">
+        @for (item of itensDetalhados(); track item.disciplinaId) {
+          <app-ui-card>
+            <div class="rea-card">
+              <div class="rea-card__top">
+                <h2 class="rea-card__title">{{ item.nome }}</h2>
+                <app-ui-badge [tone]="item.tone">{{ item.motivoLabel }}</app-ui-badge>
+              </div>
+
+              @if (item.semestreSugerido !== null && item.cargaHoraria !== null) {
+                <p class="rea-card__meta">
+                  {{ item.semestreSugerido }}º semestre sugerido · {{ item.cargaHoraria }}h
+                </p>
+              }
+
+              <p class="rea-card__desc">{{ item.motivoDescricao }}</p>
+            </div>
+          </app-ui-card>
+        }
+      </div>
+    }
+  </section>
+
+  <app-ui-modal
+    [open]="modalRegrasAberto()"
+    title="Critérios de elegibilidade ao REA"
+    message="O Regime de Estudos Alternativos permite cursar disciplinas pendentes sob acompanhamento especial quando atendidos os requisitos abaixo:"
+    size="lg"
+    (closed)="fecharRegras()"
+  >
+    <ul class="regras-lista">
+      <li>
+        <strong>Disciplina ainda não concluída:</strong> a disciplina não pode constar no seu
+        histórico de concluídas.
+      </li>
+      <li>
+        <strong>Pré-requisitos cumpridos:</strong> todos os pré-requisitos diretos da disciplina
+        precisam estar marcados como concluídos no seu progresso.
+      </li>
+      <li>
+        <strong>Impedimento de oferta ou horário:</strong> a disciplina deve estar sem oferta/vagas
+        no semestre selecionado ou apresentar conflito de horário registrado com outra disciplina
+        disponível para você.
+      </li>
+    </ul>
+
+    <div modal-actions>
+      <app-ui-button variant="primary" (clicked)="fecharRegras()">Entendi</app-ui-button>
+    </div>
+  </app-ui-modal>
+</div>

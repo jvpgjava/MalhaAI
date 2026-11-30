@@ -1,0 +1,73 @@
+.rea-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.rea-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.rea-select {
+  min-width: 220px;
+}
+
+.rea-counter {
+  padding-bottom: 0.4rem;
+}
+
+.rea-results {
+  margin-top: 1.25rem;
+}
+
+.rea-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1rem;
+}
+
+.rea-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  &__title {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--color-primary);
+  }
+
+  &__meta {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--color-secondary);
+  }
+
+  &__desc {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    line-height: 1.5;
+  }
+}
+
+.regras-lista {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  color: var(--color-ink);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}

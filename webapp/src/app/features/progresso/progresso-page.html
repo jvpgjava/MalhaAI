@@ -1,0 +1,131 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <p class="page-kicker">Histórico escolar</p>
+      <h1 class="page-title">Meu Progresso Curricular</h1>
+      <p class="page-subtitle">
+        Marque as disciplinas já concluídas para personalizar o grafo, o caminho mínimo e a
+        elegibilidade de REA.
+      </p>
+    </div>
+
+    <div class="progresso-actions">
+      @if (temAlteracoes()) {
+        <app-ui-badge tone="warn">Alterações não salvas</app-ui-badge>
+      }
+      <app-ui-button
+        variant="outline"
+        [disabled]="salvando() || selecionadas().size === 0"
+        (clicked)="limparTudo()"
+      >
+        Desmarcar tudo
+      </app-ui-button>
+      <app-ui-button
+        variant="accent"
+        [loading]="salvando()"
+        [disabled]="carregando()"
+        (clicked)="salvar()"
+      >
+        Salvar progresso
+      </app-ui-button>
+    </div>
+  </header>
+
+  @if (erro()) {
+    <div class="error-banner" role="alert">{{ erro() }}</div>
+  }
+
+  @if (sucesso()) {
+    <div class="success-banner" role="status">{{ sucesso() }}</div>
+  }
+
+  <app-ui-card>
+    <div class="resumo">
+      <div class="resumo__stats">
+        <div class="stat">
+          <span class="stat__label">Conclusão da matriz</span>
+          <strong class="stat__value">{{ resumo().percentual }}%</strong>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Disciplinas concluídas</span>
+          <strong class="stat__value">
+            {{ resumo().concluidas }} / {{ resumo().totalDisciplinas }}
+          </strong>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Carga horária cumprida</span>
+          <strong class="stat__value">
+            {{ resumo().cargaHorariaConcluida }}h / {{ resumo().cargaHorariaTotal }}h
+          </strong>
+        </div>
+      </div>
+
+      <div
+        class="progress-track"
+        role="progressbar"
+        aria-label="Percentual de disciplinas concluídas"
+        [attr.aria-valuenow]="resumo().percentual"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div class="progress-track__fill" [style.width.%]="resumo().percentual"></div>
+      </div>
+
+      <label class="field filtro-field">
+        <span>Filtrar disciplinas</span>
+        <input
+          type="search"
+          [ngModel]="filtro()"
+          (ngModelChange)="filtro.set($event)"
+          placeholder="Digite o nome de uma disciplina..."
+        />
+      </label>
+    </div>
+  </app-ui-card>
+
+  @if (carregando()) {
+    <div class="empty-state">Carregando disciplinas...</div>
+  } @else if (grupos().length === 0) {
+    <div class="empty-state">Nenhuma disciplina encontrada para o filtro informado.</div>
+  } @else {
+    <div class="semestres-grid">
+      @for (grupo of grupos(); track grupo.semestre) {
+        <app-ui-card>
+          <div class="grupo-head">
+            <div>
+              <h2 class="grupo-title">{{ grupo.semestre }}º semestre</h2>
+              <p class="grupo-meta">
+                {{ grupo.concluidas }} de {{ grupo.disciplinas.length }} concluídas
+              </p>
+            </div>
+
+            <button type="button" class="grupo-toggle" (click)="alternarSemestre(grupo)">
+              {{ grupo.todasConcluidas ? 'Desmarcar semestre' : 'Marcar semestre' }}
+            </button>
+          </div>
+
+          <ul class="disc-list">
+            @for (disciplina of grupo.disciplinas; track disciplina.id) {
+              <li>
+                <label
+                  class="disc-item"
+                  [class.disc-item--done]="selecionadas().has(disciplina.id)"
+                >
+                  <input
+                    type="checkbox"
+                    [checked]="selecionadas().has(disciplina.id)"
+                    (change)="alternarDisciplina(disciplina.id)"
+                  />
+                  <span class="disc-item__info">
+                    <span class="disc-item__nome">{{ disciplina.nome }}</span>
+                    <span class="disc-item__ch">{{ disciplina.cargaHoraria }}h</span>
+                  </span>
+                </label>
+              </li>
+            }
+          </ul>
+        </app-ui-card>
+      }
+    </div>
+  }
+</div>

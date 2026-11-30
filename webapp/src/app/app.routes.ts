@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { alunoGuard, authGuard, guestGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'grafo' },
@@ -21,6 +21,31 @@ export const routes: Routes = [
     title: 'Grafo curricular · MalhaAI',
     canActivate: [authGuard],
     loadComponent: () => import('./features/grafo/grafo-page').then((m) => m.GrafoPage),
+  },
+  {
+    path: 'progresso',
+    title: 'Meu progresso · MalhaAI',
+    canActivate: [alunoGuard],
+    loadComponent: () =>
+      import('./features/progresso/progresso-page').then((m) => m.ProgressoPage),
+  },
+  {
+    path: 'eletiva',
+    title: 'Menor caminho · MalhaAI',
+    canActivate: [alunoGuard],
+    loadComponent: () => import('./features/eletiva/eletiva-page').then((m) => m.EletivaPage),
+  },
+  {
+    path: 'rea',
+    title: 'Elegibilidade ao REA · MalhaAI',
+    canActivate: [alunoGuard],
+    loadComponent: () => import('./features/rea/rea-page').then((m) => m.ReaPage),
+  },
+  {
+    path: 'normas',
+    title: 'Normas acadêmicas · MalhaAI',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/normas/normas-page').then((m) => m.NormasPage),
   },
   { path: '**', redirectTo: 'grafo' },
 ];

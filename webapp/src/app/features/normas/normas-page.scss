@@ -1,0 +1,140 @@
+.indexacao-section {
+  margin-bottom: 1.25rem;
+}
+
+.indexacao-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.pergunta-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sugestao-chip {
+  border: 1px solid var(--color-border);
+  background: var(--color-soft);
+  color: var(--color-primary);
+  border-radius: 999px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.respostas-section {
+  margin-top: 1.25rem;
+}
+
+.historico-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.consulta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+  }
+
+  &__pergunta {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--color-primary);
+  }
+
+  &__resposta {
+    white-space: pre-line;
+    line-height: 1.6;
+    color: var(--color-ink);
+    font-size: 0.95rem;
+  }
+}
+
+.fontes {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.85rem;
+
+  &__titulo {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-secondary);
+    margin-bottom: 0.65rem;
+  }
+
+  &__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+}
+
+.fonte-item {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+  border: 1px solid var(--color-border);
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.4rem;
+
+    strong {
+      font-size: 0.9rem;
+      color: var(--color-primary);
+    }
+  }
+
+  &__trecho {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+}

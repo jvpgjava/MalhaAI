@@ -1,0 +1,124 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <p class="page-kicker">Consulta com RAG institucional</p>
+      <h1 class="page-title">Normas e Regulamentos Acadêmicos</h1>
+      <p class="page-subtitle">
+        Faça perguntas sobre regulamentos, REA, matrícula e pré-requisitos. As respostas são
+        fundamentadas nos documentos institucionais indexados em vetor.
+      </p>
+    </div>
+  </header>
+
+  @if (canIndexar()) {
+    <section class="indexacao-section">
+      <app-ui-card
+        title="Base vetorial (ONNX + pgvector)"
+        subtitle="Reindexe os documentos institucionais para atualizar os embeddings locais utilizados na busca semântica."
+      >
+        @if (erroIndexacao()) {
+          <div class="error-banner" role="alert">{{ erroIndexacao() }}</div>
+        }
+        @if (resultadoIndexacao()) {
+          <div class="success-banner" role="status">{{ resultadoIndexacao() }}</div>
+        }
+
+        <div class="indexacao-actions">
+          <app-ui-button
+            variant="primary"
+            [loading]="indexando()"
+            (clicked)="indexarDocumentos()"
+          >
+            Reindexar documentos normativos
+          </app-ui-button>
+          <app-ui-badge tone="primary">multilingual-e5-base · 768 dims</app-ui-badge>
+        </div>
+      </app-ui-card>
+    </section>
+  }
+
+  <app-ui-card title="Perguntar às normas" subtitle="Descreva sua dúvida acadêmica em linguagem natural.">
+    @if (erro()) {
+      <div class="error-banner" role="alert">{{ erro() }}</div>
+    }
+
+    <form class="pergunta-form" (ngSubmit)="enviarPergunta()">
+      <label class="field">
+        <span>Sua pergunta</span>
+        <textarea
+          name="pergunta"
+          rows="3"
+          [ngModel]="pergunta()"
+          (ngModelChange)="pergunta.set($event)"
+          placeholder="Ex.: Quais condições permitem solicitar REA neste semestre?"
+        ></textarea>
+      </label>
+
+      <div class="sugestoes">
+        @for (item of sugestoes; track item) {
+          <button
+            type="button"
+            class="sugestao-chip"
+            [disabled]="consultando()"
+            (click)="usarSugestao(item)"
+          >
+            {{ item }}
+          </button>
+        }
+      </div>
+
+      <div class="form-actions">
+        <app-ui-button
+          type="submit"
+          variant="accent"
+          [loading]="consultando()"
+          [disabled]="pergunta().trim().length < 3"
+        >
+          Consultar normas
+        </app-ui-button>
+      </div>
+    </form>
+  </app-ui-card>
+
+  <section class="respostas-section">
+    @if (historico().length === 0) {
+      <div class="empty-state">
+        Envie uma pergunta acima ou clique em uma das sugestões para consultar os regulamentos.
+      </div>
+    } @else {
+      <div class="historico-lista">
+        @for (item of historico(); track item.id) {
+          <app-ui-card>
+            <article class="consulta">
+              <header class="consulta__header">
+                <span class="consulta__tag">Pergunta</span>
+                <h2 class="consulta__pergunta">{{ item.pergunta }}</h2>
+              </header>
+
+              <div class="consulta__resposta">{{ item.resposta }}</div>
+
+              @if (item.fontes.length > 0) {
+                <div class="fontes">
+                  <h3 class="fontes__titulo">Fontes recuperadas ({{ item.fontes.length }})</h3>
+                  <ul class="fontes__lista">
+                    @for (fonte of item.fontes; track $index) {
+                      <li class="fonte-item">
+                        <div class="fonte-item__top">
+                          <strong>{{ fonte.titulo }}</strong>
+                          <app-ui-badge tone="accent">
+                            Similaridade {{ formatarSimilaridade(fonte.similaridade) }}
+                          </app-ui-badge>
+                        </div>
+                        <p class="fonte-item__trecho">{{ fonte.trecho }}</p>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
+            </article>
+          </app-ui-card>
+        }
+      </div>
+    }
+  </section>
+</div>
