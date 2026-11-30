@@ -1,0 +1,71 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.mapa {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background:
+    radial-gradient(circle at top right, rgba(255, 107, 0, 0.08), transparent 42%),
+    radial-gradient(circle at bottom left, rgba(10, 31, 61, 0.06), transparent 45%),
+    linear-gradient(180deg, #ffffff 0%, #eef2f8 100%);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius-card) + 4px);
+  box-shadow: var(--shadow-sm);
+}
+
+.mapa__controls {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 3;
+  display: inline-flex;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-control);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+
+  button {
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--color-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-soft);
+      color: var(--color-accent);
+    }
+  }
+}
+
+.mapa__svg {
+  display: block;
+  min-width: max(100%, 720px);
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+@media (max-width: 960px) {
+  .mapa {
+    min-height: 360px;
+  }
+
+  .mapa__svg {
+    min-width: 820px;
+  }
+}

@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
 
-import { guestGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  { path: '', pathMatch: 'full', redirectTo: 'grafo' },
   {
     path: 'login',
     title: 'Entrar · MalhaAI',
@@ -16,5 +16,11 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/cadastro-page').then((m) => m.CadastroPage),
   },
-  { path: '**', redirectTo: 'login' },
+  {
+    path: 'grafo',
+    title: 'Grafo curricular · MalhaAI',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/grafo/grafo-page').then((m) => m.GrafoPage),
+  },
+  { path: '**', redirectTo: 'grafo' },
 ];

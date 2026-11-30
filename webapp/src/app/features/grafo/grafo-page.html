@@ -1,0 +1,246 @@
+<div class="page grafo-page">
+  <header class="page-header">
+    <div>
+      <p class="page-kicker">Planejamento</p>
+      <h1 class="page-title">Grafo curricular</h1>
+      <p class="page-subtitle">
+        Informe o semestre ofertado e busque o melhor caminho: o sistema prioriza disciplinas
+        liberadas no grafo, combina RAG + IA e destaca a rota interativamente.
+      </p>
+    </div>
+    <div class="header-badges">
+      <app-ui-badge tone="accent">
+        Restante: {{ totalExibido() }} {{ totalExibido() === 1 ? 'semestre' : 'semestres' }}
+      </app-ui-badge>
+      @if (reprovadas().size > 0) {
+        <app-ui-button variant="ghost" (clicked)="limparSimulacao()">
+          Limpar simulação ({{ reprovadas().size }})
+        </app-ui-button>
+      }
+    </div>
+  </header>
+
+  <app-ui-card title="Buscar trajeto">
+    <div class="busca-grid">
+      <label class="field">
+        <span>Semestre (2026.1 ou 2026/1)</span>
+        <input
+          list="semestres-list"
+          [value]="semestreInput()"
+          (input)="onSemestreChange($event)"
+          placeholder="2026.1"
+        />
+        <datalist id="semestres-list">
+          @for (s of semestresOpcoes(); track s) {
+            <option [value]="s"></option>
+          }
+        </datalist>
+      </label>
+
+      <div class="modo-toggle">
+        <span>Perfil</span>
+        <div class="modo-toggle__btns">
+          <button
+            type="button"
+            [class.active]="modoBusca() === 'INICIANTE'"
+            (click)="onModoChange('INICIANTE')"
+          >
+            Iniciante / sem prioridade
+          </button>
+          <button
+            type="button"
+            [class.active]="modoBusca() === 'PRIORIDADE'"
+            (click)="onModoChange('PRIORIDADE')"
+          >
+            Disciplina prioritária
+          </button>
+        </div>
+      </div>
+
+      @if (modoBusca() === 'PRIORIDADE') {
+        <label class="field">
+          <span>Disciplina prioritária</span>
+          <select [value]="prioridadeId() ?? ''" (change)="onPrioridadeChange($event)">
+            <option value="" disabled>Selecione…</option>
+            @for (d of prioridadesOptions(); track d.id) {
+              <option [value]="d.id">{{ d.nome }}</option>
+            }
+          </select>
+        </label>
+      }
+
+      <div class="busca-actions">
+        <app-ui-button variant="outline" [disabled]="loading()" (clicked)="aplicarSemestre()">
+          Aplicar semestre
+        </app-ui-button>
+        <app-ui-button
+          variant="accent"
+          [loading]="buscando()"
+          [disabled]="loading()"
+          (clicked)="buscarMelhorCaminho()"
+        >
+          Buscar melhor caminho
+        </app-ui-button>
+      </div>
+    </div>
+
+    @if (orientacaoErro()) {
+      <p class="error-inline">{{ orientacaoErro() }}</p>
+    }
+
+    @if (orientacao(); as o) {
+      <div class="orientacao">
+        <p class="orientacao__meta">
+          Semestre {{ o.semestre }} · modo {{ o.modo }}
+          @if (!o.iaDisponivel) {
+            <app-ui-badge tone="warn">sem IA — trajeto determinístico</app-ui-badge>
+          }
+          @if (o.roadmapIndexado) {
+            <app-ui-badge tone="success">salvo no RAG</app-ui-badge>
+          }
+        </p>
+        @if (o.primeiraDisciplinaNome) {
+          <p class="orientacao__primeira">
+            Comece por: <strong>{{ o.primeiraDisciplinaNome }}</strong>
+          </p>
+        }
+        <p class="orientacao__resumo">{{ o.orientacao.resumo }}</p>
+
+        @if (o.orientacao.disciplinas.length) {
+          <ol class="orientacao__disciplinas">
+            @for (d of o.orientacao.disciplinas; track d.nome; let i = $index) {
+              <li class="disc-card">
+                <div class="disc-card__head">
+                  <span class="disc-card__step">{{ i + 1 }}</span>
+                  <h3>{{ d.nome }}</h3>
+                </div>
+                <p class="disc-card__porque">
+                  <strong>Por que nessa ordem:</strong> {{ d.porqueNessaOrdem }}
+                </p>
+                <p class="disc-card__sobre">
+                  <strong>Sobre a disciplina:</strong> {{ d.sobre }}
+                </p>
+              </li>
+            }
+          </ol>
+        } @else if (o.caminhoNomes.length) {
+          <p class="orientacao__path"><strong>Ordem:</strong> {{ o.caminhoNomes.join(' → ') }}</p>
+        }
+
+        @if (o.proximasOfertadasNomes.length) {
+          <p class="orientacao__path">
+            <strong>Neste semestre (ofertadas elegíveis):</strong>
+            {{ o.proximasOfertadasNomes.join(', ') }}
+          </p>
+        }
+        @if (o.orientacao.proximosPassos.length) {
+          <ul>
+            @for (p of o.orientacao.proximosPassos; track p) {
+              <li>{{ p }}</li>
+            }
+          </ul>
+        }
+        @if (o.orientacao.alertas.length) {
+          <ul class="alertas">
+            @for (a of o.orientacao.alertas; track a) {
+              <li>{{ a }}</li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </app-ui-card>
+
+  @if (erro()) {
+    <div class="error-banner error-banner--action">
+      <span>{{ erro() }}</span>
+      <app-ui-button variant="outline" (clicked)="reload()">Recarregar</app-ui-button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="muted">Carregando grafo…</p>
+  }
+
+  <div class="grafo-layout">
+    <div class="grafo-layout__board" [class.is-buscando]="buscando()">
+      @if (buscando()) {
+        <div class="grafo-loading" role="status" aria-live="polite">
+          <span class="grafo-loading__spinner" aria-hidden="true"></span>
+          <p>Buscando melhor caminho…</p>
+          <small>Consultando oferta, RAG e IA para montar seu trajeto</small>
+        </div>
+      }
+      <app-grafo-mapa
+        [disciplinas]="disciplinas()"
+        [arestas]="arestas()"
+        [caminhoCriticoIds]="buscando() ? [] : caminhoCriticoIds()"
+        [concluidasIds]="concluidasIds()"
+        [ofertadasIds]="buscando() ? [] : ofertadasIds()"
+        [rotaDestacada]="buscando() ? [] : rotaSemestre()"
+        [selecionadaId]="buscando() ? null : (selecionada()?.id ?? null)"
+        [animar]="!buscando() && !orientacao()"
+        [animarRota]="!buscando() && rotaSemestre().length > 0"
+        (disciplinaSelecionada)="onSelecionar($event)"
+      />
+      <div class="legend">
+        <span><i class="dot critico"></i> Caminho restante</span>
+        <span><i class="dot oferta"></i> Ofertada em {{ semestre() }}</span>
+        <span><i class="dot rota"></i> Trajeto buscado</span>
+        <span><i class="dot feita"></i> Já concluída</span>
+        <span><i class="dot normal"></i> Demais</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint-tap">
+    Toque em um nó para ver detalhes, explicação IA ou simular reprovação. Use o scroll ou arraste para zoom/pan.
+  </p>
+</div>
+
+<app-ui-modal
+  [open]="selecionada() !== null"
+  [title]="selecionada()?.nome ?? 'Disciplina'"
+  size="lg"
+  (closed)="fecharDetalhe()"
+>
+  @if (selecionada(); as d) {
+    <div class="detalhe-meta">
+      <p class="muted">Semestre sugerido: {{ d.semestreSugerido }} · Carga horária: {{ d.cargaHoraria }}h</p>
+      <div class="detalhe-badges">
+        @if (concluidasIds().includes(d.id)) {
+          <app-ui-badge tone="primary">Concluída</app-ui-badge>
+        } @else if (ofertadasIds().includes(d.id)) {
+          <app-ui-badge tone="success">Ofertada em {{ semestre() }}</app-ui-badge>
+        }
+        @if (selecionadaReprovada()) {
+          <app-ui-badge tone="danger">Reprovação simulada</app-ui-badge>
+        }
+      </div>
+    </div>
+
+    <div class="side-actions">
+      <app-ui-button
+        variant="accent"
+        [fullWidth]="true"
+        [loading]="explicacaoLoading()"
+        (clicked)="carregarExplicacao()"
+      >
+        Ver explicação completa IA
+      </app-ui-button>
+      <app-ui-button variant="outline" [fullWidth]="true" (clicked)="alternarReprovacao()">
+        {{ selecionadaReprovada() ? 'Remover simulação de reprovação' : 'Simular reprovação' }}
+      </app-ui-button>
+    </div>
+
+    @if (explicacaoErro()) {
+      <p class="error-inline">{{ explicacaoErro() }}</p>
+    }
+    @if (explicacao()) {
+      <div class="explicacao">
+        <h4>Explicação IA</h4>
+        <p>{{ explicacao() }}</p>
+      </div>
+    }
+  }
+</app-ui-modal>
