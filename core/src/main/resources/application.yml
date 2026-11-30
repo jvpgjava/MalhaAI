@@ -61,5 +61,5 @@ malhaai:
     embedding:
       provider: ${CRJ_EMBEDDING_PROVIDER:onnx-local}
       dimensions: ${CRJ_EMBEDDING_DIMENSIONS:768}
-      model-uri: ${CRJ_EMBEDDING_MODEL_URI:https://huggingface.co/intfloat/multilingual-e5-base/resolve/main/onnx/model.onnx}
-      tokenizer-uri: ${CRJ_EMBEDDING_TOKENIZER_URI:https://huggingface.co/intfloat/multilingual-e5-base/resolve/main/tokenizer.json}
+      model-uri: ${CRJ_EMBEDDING_MODEL_URI:https://huggingface.co/Xenova/multilingual-e5-base/resolve/main/onnx/model_quantized.onnx}
+      tokenizer-uri: ${CRJ_EMBEDDING_TOKENIZER_URI:https://huggingface.co/Xenova/multilingual-e5-base/resolve/main/tokenizer.json}
