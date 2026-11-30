@@ -1,3 +1,6 @@
+# Local deploy templates & guide
+/deploy/
+
 # Secrets & Environment
 .env
 .env.*
