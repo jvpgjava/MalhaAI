@@ -93,8 +93,6 @@ export class EletivaPage implements OnInit {
         )[0];
         this.destinoId.set(ultimoSemestre.id);
       }
-
-      await this.carregarOfertas();
     } catch (err) {
       this.erro.set(safeErrorMessage(err, 'Não foi possível carregar a matriz curricular.'));
     } finally {
@@ -104,7 +102,6 @@ export class EletivaPage implements OnInit {
 
   async onSemestreChange(novoSemestre: string): Promise<void> {
     this.semestre.set(novoSemestre);
-    await this.carregarOfertas();
     if (this.rotaIds().length > 0 && this.destinoId() !== null) {
       await this.calcularCaminho();
     }
@@ -123,7 +120,10 @@ export class EletivaPage implements OnInit {
 
     try {
       const origem = this.origemId() ?? undefined;
-      const resposta = await this.grafoApi.getCaminho(destino, origem, this.semestre());
+      const [resposta] = await Promise.all([
+        this.grafoApi.getCaminho(destino, origem, this.semestre()),
+        this.carregarOfertas(),
+      ]);
       this.rotaIds.set(resposta.caminho);
       if (resposta.caminho.length === 0) {
         this.aviso.set('Nenhum caminho disponível encontrado para a combinação selecionada.');
@@ -138,6 +138,8 @@ export class EletivaPage implements OnInit {
 
   limparRota(): void {
     this.rotaIds.set([]);
+    this.ofertadasIds.set([]);
+    this.selecionada.set(null);
     this.aviso.set('');
     this.erro.set('');
   }

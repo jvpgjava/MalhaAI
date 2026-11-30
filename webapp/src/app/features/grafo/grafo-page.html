@@ -179,6 +179,7 @@
         [animar]="!buscando() && !orientacao()"
         [animarRota]="!buscando() && rotaSemestre().length > 0"
         (disciplinaSelecionada)="onSelecionar($event)"
+        (resetado)="resetarGrafo()"
       />
       <div class="legend">
         <span><i class="dot critico"></i> Caminho restante</span>

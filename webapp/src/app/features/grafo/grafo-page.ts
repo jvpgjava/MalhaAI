@@ -41,6 +41,7 @@ export class GrafoPage implements OnInit {
 
   readonly disciplinas = signal<Disciplina[]>([]);
   readonly arestas = signal<Aresta[]>([]);
+  readonly criticoBaseIds = signal<number[]>([]);
   readonly caminhoCriticoIds = signal<number[]>([]);
   readonly concluidasIds = signal<number[]>([]);
   readonly ofertadasIds = signal<number[]>([]);
@@ -66,7 +67,7 @@ export class GrafoPage implements OnInit {
 
   readonly totalExibido = computed(() => {
     const base = this.totalBase();
-    const criticos = new Set(this.caminhoCriticoIds());
+    const criticos = new Set(this.criticoBaseIds());
     let extra = 0;
     for (const id of this.reprovadas()) {
       if (criticos.has(id)) {
@@ -132,7 +133,19 @@ export class GrafoPage implements OnInit {
     this.semestre.set(canon);
     this.semestreInput.set(canon);
     this.orientacao.set(null);
-    await this.reload();
+    this.rotaSemestre.set([]);
+    this.caminhoCriticoIds.set([]);
+    try {
+      const ofertas = await this.ofertaApi.listar(canon);
+      const concluidas = new Set(this.concluidasIds());
+      this.ofertadasIds.set(
+        ofertas
+          .filter((o) => o.ofertada && !concluidas.has(Number(o.disciplinaId)))
+          .map((o) => Number(o.disciplinaId)),
+      );
+    } catch (err) {
+      this.erro.set(safeErrorMessage(err, 'Não foi possível carregar as ofertas do semestre.'));
+    }
   }
 
   async buscarMelhorCaminho(): Promise<void> {
@@ -236,37 +249,38 @@ export class GrafoPage implements OnInit {
     this.reprovadas.set(new Set());
   }
 
+  resetarGrafo(): void {
+    this.orientacao.set(null);
+    this.orientacaoErro.set(null);
+    this.erro.set(null);
+    this.rotaSemestre.set([]);
+    this.caminhoCriticoIds.set([]);
+    this.ofertadasIds.set([]);
+    this.selecionada.set(null);
+    this.explicacao.set(null);
+    this.explicacaoErro.set(null);
+    this.reprovadas.set(new Set());
+  }
+
   async reload(): Promise<void> {
     this.loading.set(true);
     this.erro.set(null);
     try {
-      const semestre = this.semestre();
-      const [grafo, critico, progresso, ofertas] = await Promise.all([
+      const [grafo, critico, progresso] = await Promise.all([
         this.grafoApi.getGrafo(),
         this.grafoApi.getCaminhoCritico(undefined, true),
         this.progressoApi.obter(),
-        this.ofertaApi.listar(semestre),
       ]);
 
       this.disciplinas.set(grafo.disciplinas);
       this.arestas.set(grafo.arestas);
 
       const criticos = critico.caminhoCriticoIds.map(Number);
-      this.caminhoCriticoIds.set(criticos);
+      this.criticoBaseIds.set(criticos);
       this.totalBase.set(critico.totalSemestres);
 
       const concluidas = new Set(progresso.disciplinasConcluidas.map(Number));
       this.concluidasIds.set([...concluidas]);
-
-      this.ofertadasIds.set(
-        ofertas
-          .filter((o) => o.ofertada && !concluidas.has(Number(o.disciplinaId)))
-          .map((o) => Number(o.disciplinaId)),
-      );
-
-      if (!this.orientacao()) {
-        this.rotaSemestre.set(criticos);
-      }
     } catch (err) {
       this.erro.set(
         safeErrorMessage(err, 'Não foi possível carregar o grafo curricular. Tente novamente.'),

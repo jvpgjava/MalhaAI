@@ -41,6 +41,7 @@ export class GrafoMapaComponent {
   readonly animarRota = input(false);
 
   readonly disciplinaSelecionada = output<Disciplina>();
+  readonly resetado = output<void>();
 
   private readonly svgRef = viewChild<ElementRef<SVGSVGElement>>('svgEl');
   private readonly destroyRef = inject(DestroyRef);
@@ -105,6 +106,7 @@ export class GrafoMapaComponent {
   }
 
   resetZoom(): void {
+    this.resetado.emit();
     const svgEl = this.svgRef()?.nativeElement;
     if (!svgEl || !this.zoomBehavior) {
       return;
