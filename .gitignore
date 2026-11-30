@@ -1,0 +1,23 @@
+# Build & Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.properties
+
+# IDEs & OS
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+*.log

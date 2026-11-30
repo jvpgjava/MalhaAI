@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: malhaai-core
+  config:
+    import: optional:file:.env[.properties]
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  tomcat:
+    max-http-form-post-size: 262144
+    max-swallow-size: 262144
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+malhaai:
+  jwt:
+    secret: ${JWT_SECRET:change-me-to-a-long-random-secret-at-least-256-bits-long-for-hs256!!}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  cors:
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:4200}
+  security:
+    trust-proxy: ${TRUST_PROXY:false}
+  ai:
+    chat:
+      base-url: ${CRJ_API_BASE_URL:https://api.trystac.com/v1}
+      api-key: ${CRJ_API_KEY:}
+      model: ${CRJ_CHAT_MODEL:z-ai/glm-5.3-flash}
+      timeout-seconds: ${CRJ_CHAT_TIMEOUT_SECONDS:45}
+    embedding:
+      provider: ${CRJ_EMBEDDING_PROVIDER:onnx-local}
+      dimensions: ${CRJ_EMBEDDING_DIMENSIONS:768}
+      model-uri: ${CRJ_EMBEDDING_MODEL_URI:https://huggingface.co/intfloat/multilingual-e5-base/resolve/main/onnx/model.onnx}
+      tokenizer-uri: ${CRJ_EMBEDDING_TOKENIZER_URI:https://huggingface.co/intfloat/multilingual-e5-base/resolve/main/tokenizer.json}

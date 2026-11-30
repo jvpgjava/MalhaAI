@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: malhaai-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-malhaai}
+      POSTGRES_USER: ${DB_USER:-malhaai}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-malhaai_dev_password}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - malhaai_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-malhaai} -d ${DB_NAME:-malhaai}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  malhaai_pgdata:
