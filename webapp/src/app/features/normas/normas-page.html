@@ -1,11 +1,11 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <p class="page-kicker">Consulta com RAG institucional</p>
+      <p class="page-kicker">Atendimento acadêmico</p>
       <h1 class="page-title">Normas e Regulamentos Acadêmicos</h1>
       <p class="page-subtitle">
         Faça perguntas sobre regulamentos, REA, matrícula e pré-requisitos. As respostas são
-        fundamentadas nos documentos institucionais indexados em vetor.
+        fundamentadas nos documentos oficiais da instituição.
       </p>
     </div>
   </header>
@@ -13,8 +13,8 @@
   @if (canIndexar()) {
     <section class="indexacao-section">
       <app-ui-card
-        title="Base vetorial (ONNX + pgvector)"
-        subtitle="Reindexe os documentos institucionais para atualizar os embeddings locais utilizados na busca semântica."
+        title="Base de regulamentos"
+        subtitle="Atualize a base de busca sempre que novos regulamentos ou documentos acadêmicos forem adicionados."
       >
         @if (erroIndexacao()) {
           <div class="error-banner" role="alert">{{ erroIndexacao() }}</div>
@@ -29,9 +29,8 @@
             [loading]="indexando()"
             (clicked)="indexarDocumentos()"
           >
-            Reindexar documentos normativos
+            Atualizar base de documentos
           </app-ui-button>
-          <app-ui-badge tone="primary">multilingual-e5-base · 768 dims</app-ui-badge>
         </div>
       </app-ui-card>
     </section>

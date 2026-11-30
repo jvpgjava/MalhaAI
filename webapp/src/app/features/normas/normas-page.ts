@@ -88,7 +88,7 @@ export class NormasPage {
     try {
       const resposta = await this.normasApi.indexarDocumentos();
       this.resultadoIndexacao.set(
-        `Indexação concluída com sucesso: ${resposta.chunksIndexados} trecho(s) vetorizados no pgvector.`,
+        `Base de regulamentos atualizada com sucesso (${resposta.chunksIndexados} trecho(s) processado(s)).`,
       );
     } catch (err) {
       this.erroIndexacao.set(

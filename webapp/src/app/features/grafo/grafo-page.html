@@ -4,8 +4,8 @@
       <p class="page-kicker">Planejamento</p>
       <h1 class="page-title">Grafo curricular</h1>
       <p class="page-subtitle">
-        Informe o semestre ofertado e busque o melhor caminho: o sistema prioriza disciplinas
-        liberadas no grafo, combina RAG + IA e destaca a rota interativamente.
+        Informe o semestre ofertado e busque o melhor caminho: o sistema prioriza as disciplinas
+        liberadas na sua grade e destaca a rota recomendada.
       </p>
     </div>
     <div class="header-badges">
@@ -91,12 +91,9 @@
     @if (orientacao(); as o) {
       <div class="orientacao">
         <p class="orientacao__meta">
-          Semestre {{ o.semestre }} · modo {{ o.modo }}
+          Semestre {{ o.semestre }} · {{ o.modo === 'PRIORIDADE' ? 'Disciplina prioritária' : 'Iniciante' }}
           @if (!o.iaDisponivel) {
-            <app-ui-badge tone="warn">sem IA — trajeto determinístico</app-ui-badge>
-          }
-          @if (o.roadmapIndexado) {
-            <app-ui-badge tone="success">salvo no RAG</app-ui-badge>
+            <app-ui-badge tone="warn">Sugestão simplificada</app-ui-badge>
           }
         </p>
         @if (o.primeiraDisciplinaNome) {
@@ -168,7 +165,7 @@
         <div class="grafo-loading" role="status" aria-live="polite">
           <span class="grafo-loading__spinner" aria-hidden="true"></span>
           <p>Buscando melhor caminho…</p>
-          <small>Consultando oferta, RAG e IA para montar seu trajeto</small>
+          <small>Analisando as ofertas e montando a melhor ordem para você</small>
         </div>
       }
       <app-grafo-mapa

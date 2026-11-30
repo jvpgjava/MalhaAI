@@ -172,7 +172,7 @@ public final class OrientarPercursoService implements OrientarPercursoUseCase {
                     fallbackResumo, caminhoNomes, proximasNomes, primeiraNome, grafo, ordemRoadmap
             );
             List<String> alertas = new ArrayList<>(base.alertas());
-            alertas.add("Não foi possível interpretar a resposta da IA; use o trajeto determinístico.");
+            alertas.add("Exibindo o trajeto recomendado com base na grade e na oferta do semestre.");
             orientacao = new OrientacaoEstruturada(
                     base.resumo(),
                     base.ordemSugerida(),
@@ -444,7 +444,7 @@ public final class OrientarPercursoService implements OrientarPercursoUseCase {
                 caminhoNomes,
                 disciplinas,
                 passos,
-                List.of("Orientação gerada sem IA completa; trajeto determinístico com base na oferta."),
+                List.of("Trajeto montado com base nas ofertas e pré-requisitos do semestre."),
                 false
         );
     }

@@ -11,6 +11,7 @@ const TECHNICAL_PATTERNS = [
   /org\.springframework/i,
   /localhost:\d+/i,
   /https?:\/\//i,
+  /\b(onnx|pgvector|rag|llm|jwt|uuid|nullpointer|timeout|bad gateway|internal server error|erro interno)\b/i,
 ];
 
 function isSafeText(text: unknown): text is string {
@@ -37,13 +38,22 @@ export function safeErrorMessage(
     return mapped;
   }
   if (err.status === 0) {
-    return 'Não foi possível conectar ao servidor. Verifique se o backend está ativo.';
+    return 'Não foi possível conectar no momento. Verifique sua conexão e tente novamente.';
+  }
+  if (err.status === 401) {
+    return 'Sua sessão expirou. Entre novamente para continuar.';
+  }
+  if (err.status === 403) {
+    return 'Você não tem permissão para realizar esta ação.';
+  }
+  if (err.status === 408 || err.status === 504) {
+    return 'A operação demorou mais do que o esperado. Tente novamente em instantes.';
   }
   if (err.status === 429) {
-    return 'Muitas requisições em sequência. Aguarde alguns segundos e tente novamente.';
+    return 'Muitas solicitações em sequência. Aguarde alguns segundos e tente novamente.';
   }
-  if (err.status === 503) {
-    return 'Serviço de IA temporariamente indisponível.';
+  if (err.status === 502 || err.status === 503) {
+    return 'O serviço está temporariamente indisponível. Tente novamente em instantes.';
   }
   if (err.status >= 500) {
     return fallback;

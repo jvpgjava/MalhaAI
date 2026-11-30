@@ -72,7 +72,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpected(Exception ex) {
         log.error("Erro inesperado no processamento da requisição", ex);
-        return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno");
+        return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Não foi possível concluir a solicitação no momento. Tente novamente em instantes.");
     }
 
     private static ProblemDetail problem(HttpStatus status, String message) {

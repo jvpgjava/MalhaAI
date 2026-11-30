@@ -232,7 +232,7 @@
     <div class="prereq-layout">
       <app-ui-card
         title="Adicionar pré-requisito"
-        subtitle="O backend valida a ordenação topológica (Kahn) para impedir qualquer ciclo no grafo."
+        subtitle="O sistema verifica automaticamente as dependências para impedir ciclos na matriz curricular."
       >
         @if (erroPreReq()) {
           <div class="error-banner" role="alert">{{ erroPreReq() }}</div>

@@ -179,8 +179,8 @@ export class GrafoPage implements OnInit {
       }
     } catch (err) {
       this.orientacaoErro.set(
-        safeErrorMessage(err, 'Não foi possível buscar o melhor caminho.', {
-          503: 'IA indisponível, mas o trajeto pode ser recalculado em seguida.',
+        safeErrorMessage(err, 'Não foi possível montar o trajeto agora. Tente novamente em instantes.', {
+          503: 'A análise inteligente está temporariamente indisponível. Tente novamente em instantes.',
         }),
       );
     } finally {
