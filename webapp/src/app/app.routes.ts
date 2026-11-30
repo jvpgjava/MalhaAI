@@ -23,6 +23,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/cadastro-page').then((m) => m.CadastroPage),
   },
   {
+    path: 'sobre',
+    title: 'Sobre a plataforma · MalhaAI',
+    loadComponent: () => import('./features/sobre/sobre-page').then((m) => m.SobrePage),
+  },
+  {
     path: 'grafo',
     title: 'Grafo curricular · MalhaAI',
     canActivate: [authGuard],

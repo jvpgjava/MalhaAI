@@ -1,0 +1,81 @@
+<div class="page sobre-page">
+  <section class="hero">
+    <div class="hero__brand">
+      <img
+        class="hero__logo"
+        src="/MalhaAI-logo.png"
+        width="340"
+        height="130"
+        alt="MalhaAI — Planejador de Grade Curricular"
+      />
+    </div>
+
+    <div class="hero__content">
+      <app-ui-badge tone="accent">Planejamento acadêmico inteligente</app-ui-badge>
+      <h1 class="hero__title">
+        Conclua sua graduação com clareza de percurso e sem atrasos inesperados
+      </h1>
+      <p class="hero__lead">
+        Montar a grade de cada semestre na faculdade costuma ser confuso: pré-requisitos encadeados,
+        matérias que só abrem em determinados períodos, choques de horário e regulamentos extensos.
+        O <strong>MalhaAI</strong> transforma a matriz curricular em um mapa interativo com inteligência
+        artificial para ajudar estudantes a tomar a melhor decisão a cada matrícula.
+      </p>
+
+      <div class="hero__actions">
+        @if (auth.isAuthenticated()) {
+          <a class="cta-btn cta-btn--accent" routerLink="/grafo">Abrir meu grafo curricular</a>
+        } @else {
+          <a class="cta-btn cta-btn--accent" routerLink="/login">Entrar na plataforma</a>
+          <a class="cta-btn cta-btn--outline" routerLink="/cadastro">Criar conta gratuita</a>
+        }
+        <button type="button" class="cta-btn cta-btn--ghost" (click)="ouvirApresentacao()">
+          {{ a11y.lendo() ? '⏹ Parar leitura' : '🔊 Ouvir apresentação' }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" aria-labelledby="recursos-titulo">
+    <header class="secao__header">
+      <p class="page-kicker">Funcionalidades</p>
+      <h2 id="recursos-titulo" class="page-title">Como o MalhaAI ajuda no dia a dia</h2>
+      <p class="page-subtitle">
+        Cada ferramenta foi desenhada para responder às principais dúvidas de quem está planejando a
+        próxima matrícula ou acompanhando o andamento do curso.
+      </p>
+    </header>
+
+    <div class="recursos-grid">
+      @for (item of recursos; track item.titulo) {
+        <app-ui-card>
+          <article class="recurso-card">
+            <div class="recurso-card__top">
+              <app-ui-badge tone="primary">{{ item.tag }}</app-ui-badge>
+            </div>
+            <h3 class="recurso-card__title">{{ item.titulo }}</h3>
+            <p class="recurso-card__desc">{{ item.descricao }}</p>
+          </article>
+        </app-ui-card>
+      }
+    </div>
+  </section>
+
+  <section class="secao" aria-labelledby="perfis-titulo">
+    <header class="secao__header">
+      <p class="page-kicker">Comunidade acadêmica</p>
+      <h2 id="perfis-titulo" class="page-title">Para quem é a plataforma</h2>
+    </header>
+
+    <div class="perfis-grid">
+      @for (item of perfis; track item.papel) {
+        <app-ui-card>
+          <article class="perfil-card">
+            <h3 class="perfil-card__title">{{ item.papel }}</h3>
+            <p class="perfil-card__desc">{{ item.beneficio }}</p>
+          </article>
+        </app-ui-card>
+      }
+    </div>
+  </section>
+</div>

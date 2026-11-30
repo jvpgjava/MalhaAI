@@ -44,6 +44,7 @@ export class UiNavbarComponent {
       { path: '/normas', label: 'Normas', show: true },
       { path: '/coordenacao', label: 'Coordenação', show: coordenacao },
       { path: '/admin', label: 'Contas', show: admin },
+      { path: '/sobre', label: 'Sobre', show: true },
     ].filter((link) => link.show);
   });
 
